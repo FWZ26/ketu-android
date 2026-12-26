@@ -1,0 +1,17 @@
+.tools/
+.private/
+build/
+dist/*.apk
+dist/*.idsig
+tests/tmp/
+*.p12
+*.jks
+*.keystore
+signing.txt
+local.properties
+.env
+.env.*
+*.xlsx
+课途-*.json
+dist/*.png
+!dist/首次启动.png
