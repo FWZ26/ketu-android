@@ -28,7 +28,8 @@ if(!(Test-Path $ks)){
  }
  Invoke-CheckedTool "$jdk\bin\keytool.exe" @('-genkeypair','-alias','ketu','-keyalg','RSA','-keysize','3072','-dname','CN=Ketu Personal','-validity','12000','-storetype','PKCS12','-keystore',$ks,'-storepass:file',$pass)
 }
-$apk="dist\Ketu-1.0.apk"
+$version=([xml](Get-Content -Raw -LiteralPath AndroidManifest.xml)).manifest.versionName
+$apk="dist\Ketu-$version.apk"
 Invoke-CheckedTool "$jdk\bin\java.exe" @('-jar',"$bt\lib\apksigner.jar",'sign','--ks',$ks,'--ks-pass',"file:$pass",'--v4-signing-enabled','false','--out',$apk,"$dir\aligned.apk")
 Invoke-CheckedTool "$jdk\bin\java.exe" @('-jar',"$bt\lib\apksigner.jar",'verify','--verbose','--print-certs',$apk)
 Invoke-CheckedTool "$bt\zipalign.exe" @('-c','4',$apk)

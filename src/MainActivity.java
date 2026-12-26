@@ -18,6 +18,7 @@ import org.json.*;
 public final class MainActivity extends Activity {
   WebView web;
   final ExecutorService worker=Executors.newSingleThreadExecutor();
+  final Transit transit=new Transit();
   SharedPreferences prefs;
   String pending;
   boolean excel;
@@ -96,13 +97,16 @@ public final class MainActivity extends Activity {
     @JavascriptInterface public boolean configured(){return !prefs.getString("key","").isEmpty();}
     @JavascriptInterface public void configure(String key){
       prefs.edit().putString("key",key).commit();
-      if(key.isEmpty())worker.execute(()->Transit.disable(MainActivity.this));
+      if(key.isEmpty())worker.execute(()->transit.disable(MainActivity.this));
     }
-    @JavascriptInterface public void route(int token,String city,String code,String from,String to,String time){
+    @JavascriptInterface public void route(int token,String city,String code,String from,String to,String time,String selected){
       worker.execute(()->{
         String k=prefs.getString("key","");
-        if(k.isEmpty())return;
-        JSONObject result=Transit.query(MainActivity.this,k,city,code,from,to,time);
+        if(k.isEmpty()){
+          js("window.routeResult("+token+",{auth:true,error:'请先启用高德查询'})");
+          return;
+        }
+        JSONObject result=transit.query(MainActivity.this,k,token,city,code,from,to,time,selected);
         js("window.routeResult("+token+","+result.toString()+")");
       });
     }

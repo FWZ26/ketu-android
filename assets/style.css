@@ -30,6 +30,8 @@ nav .on{background:#e8f5ef;color:var(--blue)}
 .star{padding:6px;color:#718785;min-width:39px}.star.on svg{fill:#ffcf63;stroke:#ad7215}
 .card h3{font-size:17px}.card .money{font-size:17px;font-weight:720;flex:none}.card .row svg{width:16px;height:16px}.card{cursor:pointer}
 .card p{margin:6px 0}.card .bottom{display:flex;justify-content:space-between;gap:8px;font-size:13px;align-items:center}
+.card .match{margin-left:25px;color:var(--green);font-size:12px}
+.choices{margin-top:6px}.choices button{width:100%;text-align:left;justify-content:flex-start;border-bottom:1px solid var(--line);border-radius:0;padding:10px 0}
 .search{background:white;border:1px solid var(--line);border-radius:13px;padding-left:12px;color:var(--muted)}.search input{background:white;border:0;padding-left:0;color:var(--ink);outline:none}
 .toolbar select{font-size:14px;background:white;width:auto;max-width:52%;padding:9px}.toolbar{gap:6px;margin:12px 0}
 .empty{text-align:center;padding:26px 18px}.empty h3{margin:9px 0 6px}.empty p{line-height:1.9}.empty svg{width:32px;height:32px;color:var(--green)}
