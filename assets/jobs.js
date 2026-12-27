@@ -5,6 +5,10 @@ const Jobs=(()=>{
  const manual=j=>!j.route&&Boolean(j.min||j.km);
  const canRefresh=j=>hasAddress(j)&&!manual(j)&&!inactive(j);
  const eligible=jobs=>jobs.filter(canRefresh);
+ const weekMinutes=j=>j.count&&j.min?Math.round(j.min*2*j.count):0;
+ const weekPay=(j,rate=j.lo)=>rate*j.duration*j.count||0;
+ const direct=j=>j.route?.changes===0&&j.route.lines!=='推荐方案';
+
  function matches(j,starred,query,f){
   return (!starred||j.star)&&(!f.max||j.min>0&&j.min<=f.max)&&(!f.lo||j.lo>=f.lo)
     &&j.grade.includes(f.grade)&&j.subject.includes(f.subject)
@@ -43,6 +47,6 @@ const Jobs=(()=>{
   }
   return next
  }
- return {eligible,canRefresh,hasAddress,manual,matches,rates,patch,changes}
+ return {eligible,canRefresh,hasAddress,manual,matches,rates,patch,changes,weekMinutes,weekPay,direct}
 })();
 if(typeof module!=='undefined')module.exports=Jobs;

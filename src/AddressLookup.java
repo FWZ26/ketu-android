@@ -55,7 +55,9 @@ final class AddressLookup {
   private static final Pattern PRECISE=Pattern.compile("门牌号|兴趣点|公交地铁站点|门址|单元号|住宅区|建筑物|小区|楼层|房间");
   private static String clean(String s){return s==null?"":s.trim();}
   private static String simplify(String s){
-    String shorter=NEAR.matcher(s).replaceFirst("").trim();
+    String plain=s.replaceFirst("[（(](?:步行|近|距离|距|出站|公交|地铁|走路|骑行).+?[）)]$","")
+      .replaceFirst("[，,\\s]*(?:步行|走路|骑行|出站)约?\\s*\\d+\\s*(?:米|分钟|min).*?$","");
+    String shorter=NEAR.matcher(plain).replaceFirst("").trim();
     return shorter.isEmpty()?s:shorter;
   }
   private static String fallback(String address){
@@ -71,7 +73,15 @@ final class AddressLookup {
   }
 
   private static boolean precise(Point p){return PRECISE.matcher(p.level).matches();}
+  // Check an explicitly named Guangzhou district before trusting a single geocode.
+  private static final Pattern DISTRICT=Pattern.compile("^(?:广东省)?(?:广州市?)?(越秀|荔湾|海珠|天河|白云|黄埔|番禺|花都|南沙|从化|增城)区");
+  private static String district(String text){
+    java.util.regex.Matcher m=DISTRICT.matcher(text);
+    return m.find()?m.group(1)+"区":"";
+  }
   private static boolean relevantArea(Point p,String query){
+    String area=district(query);
+    if(!area.isEmpty()&&!p.district.isEmpty()&&!p.district.equals(area))return false;
     // Don't turn a failed street lookup into a route to the city or province centre.
     if(p.level.matches("国家|省|省份|未知") && !p.name.endsWith(query))return false;
     if(p.level.matches("市|城市|直辖市"))return p.name.replaceFirst("市$","").endsWith(query.replaceFirst("市$",""));
@@ -81,6 +91,8 @@ final class AddressLookup {
   private static int rank(Point p,String q){
     int score=0;
     if(!p.district.isEmpty()&&q.contains(p.district))score+=10;
+    String shortName=DISTRICT.matcher(q).replaceFirst("").replaceFirst("(?:地铁站|站)?[A-Za-z]\\d?(?:出口|口)$","");
+    if(!shortName.isEmpty()&&!p.title.isEmpty()&&(p.title.equals(shortName)||p.title.equals(shortName+"(地铁站)")))score+=8;
     if(!p.title.isEmpty()&&(q.endsWith(p.title)||p.title.equals(q+"(地铁站)")))score+=6;
     else if(p.name.endsWith(q))score+=5;
     else if(!p.title.isEmpty()&&p.title.contains(q))score+=3;
@@ -108,11 +120,12 @@ final class AddressLookup {
     // Accept roads, towns and districts directly. A broad result for a more
     // specific query is a fallback while we look for a better named place.
     boolean direct=points.size()==1&&(precise(points.get(0))||points.get(0).name.endsWith(q));
+    if(direct&&q.contains("地铁站")&&!points.get(0).name.contains("站"))direct=false;
     if(!direct){
       try {
         int before=points.size();
         add(points,search.keywords(original),q);
-        String shorter=fallback(q);
+        String shorter=fallback(q).replaceFirst("(地铁站)[A-Za-z]\\d?(?:出口|口)$","$1");
         if(!original.equals(shorter)&&points.size()==before){
           add(points,search.keywords(shorter),q);
         }

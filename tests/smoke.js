@@ -65,6 +65,49 @@ if(location.hash!=='#empty'){
   route(17,'星河广场');await waitNext();assert(JSON.parse(req[6]).name===options[1].name,'time change keeps chosen location');click('cancel');
   click('tab:3');$('city').value='佛山';$('code').value='0757';click('prefs');assert(!a.choice,'city change drops location')
  }
+ if(['#compare','#compact','#compareSmall','#status','#filter','#third'].includes(location.hash)){
+  Object.assign(a,{id:'KT236018',address:'番禺区春风大道',time:'周六下午、周日上午 · 每次 2 小时',lo:130,hi:140});
+  Object.assign(a.route,{to:'春风大道东段',walk:310,changes:0});
+  Object.assign(b,{id:'KT236029',time:'周三、周五晚 · 每次 1.5 小时',duration:1.5,lo:150,hi:150,min:32,km:7.3,star:false,status:'已联系'});
+  Object.assign(b.route,{walk:640,changes:1,min:32,km:7.3,to:b.address});
+  const c={...T.parse('KT236032\n地址：海珠区江南西站\n年级：五年级\n科目：语文\n次数：周六上午，每周一次，每次2小时\n薪资：165元/h'),uid:uid(),min:43,km:10.8,route:{changes:0,walk:480,min:43,km:10.8}};
+  const d={...T.parse('KT236034\n地址：越秀区东山口\n年级：高三\n科目：数学\n薪资：150元/h'),uid:uid()};
+  state.jobs.push(c,d);render();
+  click('quick:near');assert($('cards').children.length===1,'quick commute filter');
+  click('quick:direct');assert($('cards').children.length===2,'direct bus');
+  click('quick:pending');assert($('cards').children.length===1&&cardFor(d),'unknown time filter');
+  click('quick:all');click('find');$('query').value='天河';$('query').dispatchEvent(new Event('input',{bubbles:true}));
+  click('hideFind');assert($('cards').children.length===4,'reset active search');
+  click('stage:'+c.uid);click('setStage:1');assert(JSON.parse(data).jobs[2].status==='已联系','change stage');click('undo');
+  if(location.hash==='#status')click('stage:'+a.uid);
+  if(location.hash==='#filter')click('filter');
+  if(location.hash==='#compact')assert(cardFor(c).getBoundingClientRect().bottom<=$('nav').getBoundingClientRect().top,'three complete cards above nav');
+  if(['#compare','#compareSmall','#third'].includes(location.hash)){
+   click('multi');click('pick:'+a.uid);assert(document.querySelector('[data-a=compare]').disabled,'need two');
+   click('pick:'+b.uid);if(location.hash==='#third')click('pick:'+d.uid);
+   click('compare');
+   const table=$('comparison');
+   assert(table.innerText.includes('1 小时 20 分')&&table.innerText.includes('¥520–560'),'week cost and earnings');
+   assert(table.querySelector('tbody .best').innerText.includes('20'),'best known commute');
+   if(location.hash!=='#third')assert(table.scrollWidth-table.clientWidth<=2,'pair fits display');
+   else assert(table.scrollWidth>table.clientWidth&&table.innerText.includes('待查'),'scroll comparison');
+   click('jobCopy:'+a.uid);assert(copied===a.id,'copy id');
+   click('close');assert(multi&&multi.ids.has(a.uid),'return to selection');click('compare')
+  }
+ }
+ if(location.hash==='#review'||location.hash==='#cuts'){
+  click('tab:1');$('raw').value='KT321001\n地址：番禺区春风大道\n年级：高二\n科目：数理化\n次数：每周两次，每次2小时\n薪资：130-140/h\nKT321002\n年级：初二\n科目：英语\n薪资：300元/次\nKT321003\n地址：示例区春风路\n年级：高一\n科目：物理\n次数：每周1次，每次1.5小时\n薪资：210元/次';
+  click('parse');assert(draft.length===3&&!draft[1].address&&!draft[1].lo&&draft[2].lo===140,'no field mixing');
+  click('review');assert(document.querySelectorAll('.preview').length===1&&$('take1'),'missing fields only');click('review');
+  click('draft:0');$('note').value='保留之前的修改';click('save');
+  click('cuts');const el=$('pieces');
+  el.value=el.value.replace('---\nKT321003','KT321003');
+  click('splitManual');assert(draft.length===2&&draft[0].note==='保留之前的修改','manual join preserves other edits');
+  click('cuts');const pieces=$('pieces'),pos=pieces.value.indexOf('KT321003');
+  pieces.setSelectionRange(pos,pos);click('insertCut');assert($('pieceCount').innerText==='3 单','corrected boundary');
+  click('splitManual');assert(draft.length===3&&!draft[1].address&&draft[2].address==='示例区春风路','manual split');
+  if(location.hash==='#cuts')click('cuts')
+ }
  if(location.hash==='#detail')click('view:'+a.uid);
  if(location.hash==='#touch'){
   const card=cardFor(a), title=card.querySelector('.job-title'), address=card.querySelector('.location');

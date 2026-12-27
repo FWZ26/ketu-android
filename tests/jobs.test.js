@@ -31,3 +31,9 @@ test('禁止空改动、错误价格和无效课时',()=>{
  for(const patch of [{},{subject:'  '},{hi:'140'},{lo:'0'},{lo:'150',hi:'120'},{count:'2.3'},{duration:'-1'},{count:'abc'}])assert.throws(()=>Jobs.patch(patch));
  assert.deepEqual(Jobs.patch({lo:'135',hi:'160'}),{lo:135,hi:160})
 });
+test('比较周通勤和周收入时保留未知项',()=>{
+ const j={...job,count:2,duration:1.5,route:{changes:0}};
+ assert.equal(Jobs.weekMinutes(j),96);assert.equal(Jobs.weekPay(j),300);
+ assert.equal(Jobs.weekPay(j,j.hi),360);assert.ok(Jobs.direct(j));
+ assert.equal(Jobs.weekMinutes({...j,count:0}),0);assert.ok(!Jobs.direct({...j,route:null}))
+});

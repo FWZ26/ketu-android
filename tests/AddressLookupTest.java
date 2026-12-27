@@ -94,6 +94,17 @@ public final class AddressLookupTest {
     check(places.find("佛山","0757","新地址",f)==null,"unknown address");
     f.geo=Arrays.asList(station);
     check(places.find("佛山","0757","新地址",f).first()==station,"unsuccessful lookup retried");
+    f=new Fake();
+    Point wrong=new Point(23.23,113.26,"天河区星河湾","天河区","住宅区",null);
+    Point right=new Point(23.12,113.26,"番禺区星河湾","番禺区","关键词","星河湾");
+    f.geo=Arrays.asList(wrong);
+    f.poi.put("广州市番禺区星河湾",Arrays.asList(wrong,right));
+    check(AddressLookup.resolve("广州市番禺区星河湾",f).first()==right,"ignore precise geocode from wrong district");
+    check(AddressLookup.resolve("番禺区未收录小区",f)==null,"do not silently use another district");
+    f=new Fake();
+    f.poi.put("春风地铁站",Arrays.asList(station));
+    check(AddressLookup.resolve("春风地铁站B出口附近，步行约500米",f).first()==station,"retry station without walking note and exit");
+    check(f.requests.get(0).equals("geo:春风地铁站B出口附近，步行约500米"),"raw station query first");
     System.out.println(passed+" address checks passed");
   }
 }
