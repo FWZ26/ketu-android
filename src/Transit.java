@@ -14,13 +14,11 @@ import cn.ketu.tutor.AddressLookup.Match;
 
 /** One instance per activity. All requests run on the same serial worker. */
 final class Transit {
-  private int batch=-1;
-  private Match start;
-  private String originQuery;
+  private final AddressLookup.Locations locations=new AddressLookup.Locations();
   private long lastRequest;
 
   void disable(Context c){
-    start=null;
+    locations.clear();
     ServiceSettings.updatePrivacyAgree(c,false);
     ServiceSettings.getInstance().setApiKey("");
   }
@@ -75,7 +73,7 @@ final class Transit {
     };
   }
 
-  JSONObject query(Context c,String key,int token,String city,String code,String origin,String addr,String slot,String selected){
+  JSONObject query(Context c,String key,String city,String code,String origin,String addr,String slot,String selected){
     JSONObject o=new JSONObject();
     try{
       ServiceSettings.updatePrivacyShow(c,true,true);
@@ -84,15 +82,11 @@ final class Transit {
       s.setApiKey(key);s.setProtocol(ServiceSettings.HTTPS);
       s.setConnectionTimeOut(10000);s.setSoTimeOut(15000);
       AddressLookup.Search lookup=search(c,city,code);
-      String location=city+"|"+code+"|"+origin;
-      if(start==null||batch!=token||!location.equals(originQuery)){
-        start=AddressLookup.resolve(origin,lookup);
-        if(start==null)throw new IllegalArgumentException("起点未匹配，请在设置中换个出发地");
-        batch=token;originQuery=location;
-      }
+      Match start=locations.find(city,code,origin,lookup);
+      if(start==null)throw new IllegalArgumentException("起点未匹配，请在设置中换个出发地");
       Point from=start.first(),to;
       if(selected.isEmpty()){
-        Match match=AddressLookup.resolve(addr,lookup);
+        Match match=locations.find(city,code,addr,lookup);
         if(match==null)throw new IllegalArgumentException("终点未匹配，可换个地名或在高德里查看");
         to=match.first();
         o.put("approximate",match.approximate);

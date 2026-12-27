@@ -65,6 +65,9 @@ public final class MainActivity extends Activity {
     });
   }
   public final class Bridge{
+    @JavascriptInterface public void longPressFeedback(){
+      web.post(()->web.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS));
+    }
     @JavascriptInterface public String load(){return prefs.getString("data","");}
     @JavascriptInterface public boolean save(String data){return prefs.edit().putString("data",data).commit();}
     @JavascriptInterface public String signature(){
@@ -106,7 +109,7 @@ public final class MainActivity extends Activity {
           js("window.routeResult("+token+",{auth:true,error:'请先启用高德查询'})");
           return;
         }
-        JSONObject result=transit.query(MainActivity.this,k,token,city,code,from,to,time,selected);
+        JSONObject result=transit.query(MainActivity.this,k,city,code,from,to,time,selected);
         js("window.routeResult("+token+","+result.toString()+")");
       });
     }

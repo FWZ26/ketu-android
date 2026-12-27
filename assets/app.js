@@ -2,6 +2,10 @@
 const $=id=>document.getElementById(id), N=window.Android, T=Tutor;
 const e=s=>String(s??'').replace(/[&"'<>]/g,x=>({'&':'&amp;','"':'&quot;',"'":'&#39;','<':'&lt;','>':'&gt;'}[x]));
 const icons={
+ down:'M12 3v16m-6-6 6 6 6-6',
+ tasks:'m3 6 2 2 4-4M12 7h9M3 16l2 2 4-4m3 3h9',
+ pen:'M4 16 16 4a2.8 2.8 0 0 1 4 4L8 20l-5 1zM14 6l4 4',
+ check:'M5 12l4 4L19 6',trash:'M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7',
  list:'M8 5h13M8 12h13M8 19h13M3 5h.1M3 12h.1M3 19h.1',
  add:'M12 5v14M5 12h14',import:'M12 3v12m-5-5 5 5 5-5M4 14v6h16v-6',
  star:'m12 2 3.1 6.5 7 1-5.1 5 .9 7-5.9-3.4-5.9 3.4.9-7-5.1-5 7-1Z',
@@ -22,62 +26,43 @@ const val=id=>$(id).value.trim(),num=id=>Math.max(0,Number(val(id))||0);
 const statuses=['待筛选','已联系','已接单','不考虑','已失效'],sorts=['通勤最短','距离最近','时薪最高','综合时薪最高','最新导入'];
 const emptyFilter=()=>({max:0,lo:0,grade:'',subject:'',status:'全部状态',pending:false});
 let state=JSON.parse((N?N.load():localStorage.getItem('ketu'))||'null')||{jobs:[],city:'广州',code:'020',origin:'',limit:30,slot:''};
-let tab=0,query='',filter=emptyFilter(),order=sorts[0],draft=[],editing=null,raw='',timer,importing=false,restoreData,queue=[],busy=false,seq=0,session=0;
+let tab=0,query='',filter=emptyFilter(),order=sorts[0],draft=[],editing=null,raw='',timer,restoreData,queue=[],busy=false,seq=0,session=0;
 const uid=()=>Date.now().toString(36)+'_'+(++seq);
 // Keep third-party route details in memory. Only user-entered commute values belong in backups.
-function localJob(j){return {...j,route:null,match:undefined,error:'',min:j.route?0:j.min,km:j.route?0:j.km}}
+function localJob(j){return {...j,route:null,match:undefined,choice:undefined,error:'',min:j.route?0:j.min,km:j.route?0:j.km}}
 const save=()=>{const data=JSON.stringify({...state,jobs:state.jobs.map(localJob)});if(N){if(!N.save(data))throw Error('保存失败，请检查手机剩余空间')}else localStorage.setItem('ketu',data)};
 const range=(a,b)=>!a?'待确认':Math.round(a)+(b&&Math.round(b)!==Math.round(a)?'–'+Math.round(b):'');
 const price=j=>j.lo?'¥'+range(j.lo,j.hi)+'/时':'薪资待确认';
 const net=j=>T.net(j)?'¥'+range(T.net(j),T.net(j,j.hi))+'/时':'待计算';
 const keyReady=()=>N&&N.configured()&&state.origin;
-function toast(msg){$('toast').textContent=msg;clearTimeout(timer);timer=setTimeout(()=>$('toast').textContent='',3300)}
+function toast(msg){clearUndo();$('toast').textContent=msg;clearTimeout(timer);timer=setTimeout(()=>$('toast').textContent='',3300)}
 function modal(title,body){
- $('mask').hidden=false;document.body.style.overflow='hidden';$('sheet').innerHTML='<div class="head between"><h2>'+e(title)+'</h2>'+btn('close','关闭','link','close')+'</div>'+body;$('sheet').scrollTop=0
+ clearUndo();stopPress();stopPull();
+ viewing=null;editing=null;
+ $('mask').hidden=false;document.body.style.overflow='hidden';
+ $('sheet').innerHTML='<div class="head"><div class="between"><h2>'+e(title)+'</h2>'+btn('close','关闭','link','close')+'</div>'+
+ '<div id="discard" class="between" hidden><b>放弃未保存的修改？</b>'+btn('keep','继续编辑','link')+btn('discard','放弃','danger')+'</div></div>'+body;
+ $('sheet').scrollTop=0
 }
-function closeSheet(){$('mask').hidden=true;$('sheet').innerHTML='';document.body.style.overflow='';editing=null}
-window.back=()=>{if(!$('mask').hidden)closeSheet();else if(tab===1&&draft.length){draft=[];render()}else if(tab!==0)go(0);else return false;return true};
-function go(t){if($('raw'))raw=$('raw').value;closeSheet();tab=t;render();scrollTo(0,0)}
+function closeSheet(){$('mask').hidden=true;$('sheet').innerHTML='';document.body.style.overflow='';editing=null;viewing=null}
+function requestClose(){
+ if($('deleteCheck')&&!$('deleteCheck').hidden){toggleDelete(false);return}
+ if((editing||$('sheet').querySelector('[data-a="applyBulk"]'))&&
+   [...$('sheet').querySelectorAll('input,select')].some(x=>x.tagName==='SELECT'?!x.selectedOptions[0].defaultSelected:x.value!==x.defaultValue)){
+  $('discard').hidden=false;return
+ }
+ closeSheet()
+}
+window.back=()=>{if(!$('mask').hidden)requestClose();else if(multi)leaveMulti();else if(tab===1&&draft.length){draft=[];render()}else if(tab!==0)go(0);else return false;return true};
+function go(t){if($('raw'))raw=$('raw').value;clearUndo();closeSheet();tab=t;render();scrollTo(0,0)}
 function render(){
+ $('nav').className='';
  $('nav').innerHTML=['清单','导入','收藏','设置'].map((label,i)=>btn('tab:'+i,label,i===tab?'on':'',['list','import','star','gear'][i])).join('');
  const list=tab===0||tab===2;
- $('main').innerHTML=`<div class="between"><div class="row"><span class="mark">${ico('book')}</span><span class="brand">课途</span></div>${list?btn('tab:1','导入家教','primary','add'):'<span class="muted">安卓单机版</span>'}</div>
- <h1 class="mt">${['家教清单','导入微信消息','我的收藏','偏好与数据'][tab]}</h1>`+(list?home():tab===1?paste():settings());
+ $('main').innerHTML=`<div class="between top"><div class="row"><span class="mark">${ico('book')}</span><span class="brand">课途</span></div>
+ ${list?btn('tab:1','导入家教','primary','add'):'<span class="muted">安卓单机版</span>'}</div>`+
+ (list?home():`<h1 class="mt">${tab===1?'导入微信消息':'偏好与数据'}</h1>`+(tab===1?paste():settings()));
  if(list)drawList()
-}
-function home(){
- const jobs=state.jobs,count=jobs.filter(j=>j.min&&j.min<=state.limit).length;
- return (tab===0?`<section class="hero">${art}<div class="front"><p>${state.origin?'从 '+e(state.origin)+' 出发':'公交 · 地铁'}</p>
- <h2>${jobs.length?state.limit+' 分钟内有 '+count+' 份':'找到顺路的家教'}</h2>
- ${!jobs.length?btn('tab:1','粘贴微信消息','','import'):keyReady()?btn('batch','查询待算路线'):btn('tab:3','设置通勤')}</div></section>`:'')+
- `<div class="row search mt">${ico('search')}<input id="query" type="search" value="${e(query)}" placeholder="搜索地址、科目、编号或上课时间"></div>
- <div class="between toolbar"><span id="count" class="muted"></span>${select('sort',sorts,order)}${btn('filter','筛选'+(JSON.stringify(filter)!==JSON.stringify(emptyFilter())?' ·':''),'secondary','filter')}</div>
- <div id="progress"></div><div id="cards"></div>`
-}
-function drawList(){
- if(!$('cards'))return;
- const f=filter;
- const shown=state.jobs.filter(j=>(tab!==2||j.star)&&[j.id,j.address,j.grade,j.subject,j.time,j.raw,j.note].join(' ').toLowerCase().includes(query.toLowerCase())&&(!f.max||j.min&&j.min<=f.max)&&(!f.lo||j.lo>=f.lo)&&j.grade.includes(f.grade)&&j.subject.includes(f.subject)&&(f.status==='全部状态'||j.status===f.status)&&(!f.pending||!j.min));
- const by=[j=>j.min||Infinity,j=>j.km||Infinity,j=>-j.lo,j=>-T.net(j),()=>0][sorts.indexOf(order)];
- shown.sort((a,b)=>by(a)-by(b));
- $('count').textContent='共 '+shown.length+' 份';
- $('progress').innerHTML=busy?'<div class="between note">高德查询中 · 剩余 '+(queue.length+1)+' 份'+btn('cancel','停止','link')+'</div>':'';
- $('cards').innerHTML=shown.map(card).join('')||`<div class="box empty">${ico(tab===2?'star':'list')}<h3>${!state.jobs.length&&tab===0?'还没有家教记录':tab===2?'暂无符合条件的收藏':'没有匹配的家教'}</h3><p>${!state.jobs.length&&tab===0?'复制一条或多条微信消息，自动识别<br>科目、年级、时薪和上课地点。':tab===2?'点清单上的星标即可收藏。':'试试放宽通勤时间或清除筛选。'}</p>${tab===0&&!state.jobs.length?btn('example','用示例试一下','link mt'):btn('reset','清除筛选','link mt')}</div>`;
-}
-const hasAddress=j=>Boolean(j.address.trim());
-const estimate=j=>j.route&&(j.route.approximate||j.route.approximateOrigin||T.coarse(j.address));
-function card(j){
- const color=j.min<=state.limit?'green':j.min<=state.limit*2?'amber':'red';
- return `<article class="card" data-a="edit:${j.uid}">
- <div class="between"><div class="row wrap">${j.min?'<span class="'+color+'">'+(estimate(j)?'约 ':'')+'<b class="num">'+j.min+'</b> 分钟</span>':'<span class="pill warn">'+(hasAddress(j)?'通勤待查':'缺少地址')+'</span>'}
- <small>${j.km?j.km+' km':''} ${j.route?j.route.changes+' 次换乘':j.min?'手填':''}</small></div>
- <button data-a="star:${j.uid}" aria-label="收藏" class="star ${j.star?'on':''}">${ico('star')}</button></div>
- <div class="between wrap"><h3>${e(j.grade||'年级待确认')} · ${e(j.subject||'科目待确认')}</h3><span class="money">${price(j)}</span></div>
- <p class="row">${ico('pin')}${e(j.address||'地点待补充')}</p>
- ${estimate(j)?'<p class="match">估算至 '+e(j.route.to)+(j.route.options?.length>1?' · 可换地点':'')+'</p>':''}
- <p class="row">${ico('time')}${e(j.time||'时间待确认')}</p>
- ${j.error?'<p class="amber">'+e(j.error)+'</p>':''}
- <div class="sep"></div><div class="bottom"><span class="pill">${e(j.status)}</span><span>综合时薪 <b>${net(j)}</b></span>${btn('map:'+j.uid,'查路线','link')}</div></article>`
 }
 const sample='DEMO000001\n地址：示例区春风大道\n年级：高一\n科目：数理化\n次数：一周两次，周三和周五晚上，每次两小时\n薪资：100-120/h\n要求：课后整理错题';
 function paste(){
@@ -89,14 +74,14 @@ function paste(){
  <h3>${e(j.grade||'年级待确认')} · ${e(j.subject||'科目待确认')}　${price(j)}</h3>
  <p>${e(j.address||'地址缺失')}</p><p>${e(j.time)} · ${j.duration||'?'} 小时/次 · ${j.count||'?'} 次/周</p>
  ${[j.dup,hasAddress(j)&&T.coarse(j.address)?'按大致位置估算':'',!j.lo?'报价待确认':''].filter(Boolean).map(t=>'<span class="pill warn mt">'+t+'</span> ').join('')}</div>`).join('')+
- `<div class="box">${keyReady()?check('auto','保存后用高德估算通勤，街道和片区也能查',true):'<p>未启用高德自动查询，可在设置中配置或手填通勤。</p>'}${btn('commit','保存选中记录','primary wide')}</div>`
+ `<div class="box">${keyReady()?'<p>导入后自动刷新一次清单通勤。优先查询新记录，已确定的地点会沿用。</p>':'<p>未启用高德自动查询，可在设置中配置或手填通勤。</p>'}${btn('commit','保存选中记录','primary wide')}</div>`
 }
 function markDup(){const seen=[...state.jobs];for(const j of draft){j.dup=T.duplicate(j,seen);j.take=!j.dup;seen.push(j)}}
 function settings(){
  return `<div class="box"><h3>通勤偏好</h3><div class="half">${field('city','城市',state.city)}${field('code','电话区号（保留 0）',state.code,'tel')}</div>
  ${field('origin','固定出发点',state.origin,'text','例如学校、小区或地铁站')}
  <div class="half">${field('limit','理想单程上限（分钟）',state.limit,'number')}${field('slot','统一出发时间（可空）',state.slot,'time')}</div>
- <p class="mt">按今天所选时刻估算，留空按查询时刻。自动路线仅本次运行有效，重启后可批量重查。手填数据保留至更换起点或城市。</p>${btn('prefs','保存偏好','primary wide')}</div>
+ <p class="mt">按今天所选时刻估算，留空按查询时刻。下拉或导入时会刷新通勤，本次运行内复用已匹配的地点。手填数据保留至更换起点或城市。</p>${btn('prefs','保存偏好','primary wide')}</div>
  <div class="box"><div class="between"><h3>高德自动查路线</h3><span class="pill">${N&&N.configured()?'已配置':'未配置'}</span></div>
  <p class="mt">需申请高德 Android 平台 SDK Key。请先确认个人用途许可和调用额度。暂时跳过也能使用其他功能。</p>
  ${btn('guide','查看注册步骤和签名信息','link')}
@@ -107,21 +92,19 @@ function settings(){
  ${btn('activate','启用高德查询','secondary wide')}${N&&N.configured()?btn('disable','停用并移除 Key','danger wide'):''}</div>
  <div class="box"><h3>本地数据 · ${state.jobs.length} 份</h3><p>卸载会清除记录。备份含原文和地址，请妥善保存。导出不含密钥和高德路线。</p>
  <div class="half">${btn('backup','备份数据','secondary wide')}${btn('restore','恢复备份','secondary wide')}</div>${btn('excel','导出 Excel 表格','secondary wide')}</div>
- <p class="mt">课途 1.1 · 综合时薪按单程耗时 × 2 估算往返，不扣车费和中介费。高德地图结果仅供参考。</p>`
+ <p class="mt">课途 1.2 · 综合时薪按单程耗时 × 2 估算往返，不扣车费和中介费。高德地图结果仅供参考。</p>`
 }
 function destinationChoices(j){
- const matched=j.match||j.route;
+ const matched=j.match||j.route||j.choice;
  if(!matched?.options?.length)return '';
  return `<details class="choices"><summary>换个地点重算（${matched.options.length} 个候选）</summary>
- <p>选择后会保存修改并重新算路，原地址不变。</p>
+ <p>选择后会保存修改并重新算路，本次运行中刷新会沿用所选地点。</p>
  ${matched.options.map((p,i)=>btn('choose:'+i,e(p.name),'link')).join('')}</details>`
 }
 function editor(j,preview=false){
- modal(preview?'核对家教信息':'家教详情',`
+ modal(preview?'核对家教信息':'编辑家教',`
  <div class="between"><b>${e(j.id||'未编号')}</b><span class="pill">${price(j)}</span></div>
- ${j.route?`<div class="note"><b>高德地图 · ${estimate(j)?'约 ':''}${j.min} 分钟 · ${j.km} km</b><br>${e(j.route.from)} → ${e(j.route.to)}<br>${e(j.route.lines)} · 换乘 ${j.route.changes} 次<br>步行约 ${j.route.walk} 米 · ${e(j.route.when)}<br>${estimate(j)?'按高德匹配地点估算。道路或片区范围较大时，偏差可能超过 10 分钟。':'路线仅供参考'}</div>`:''}
- ${j.error?'<div class="note">'+e(j.error)+'</div>':''}
- ${destinationChoices(j)}
+ ${routeInfo(j)}
  ${field('address','上课地点',j.address)}
  <div class="half">${field('min','单程分钟',j.min||'','number')}${field('km','路线公里',j.km||'','number')}</div>
  ${!preview?'<div class="half">'+btn('external',j.route?'打开高德路线':'高德搜地点','secondary wide')+(keyReady()?btn('calculate','保存并算路线','secondary wide'):btn('save','保存手填结果','secondary wide'))+'</div>':''}
@@ -133,48 +116,88 @@ function editor(j,preview=false){
  ${field('time','上课时间',j.time)}${field('need','其他要求',j.need)}${field('note','我的备注',j.note)}${field('jobId','家教编号',j.id)}
  <label>跟进状态${select('status',statuses,j.status)}</label>
  <details class="mt"><summary>查看微信原文</summary><pre>${e(j.raw)}</pre></details>
- ${preview?'':btn('delete','删除这条记录','danger wide')}
+ ${preview?'':btn('delete','删除这条记录','danger wide')+
+ '<div id="deleteCheck" class="note" hidden>确定删除这份家教和相关备注？<div class="half">'+btn('keepJob','取消','secondary wide')+btn('remove:'+j.uid,'确认删除','danger wide')+'</div></div>'}
  <div class="foot">${btn('save','保存修改','primary wide')}</div>`);
  editing=j;income()
 }
-function income(){
- const j={duration:num('duration'),count:num('countWeek'),lo:num('lo'),hi:num('hi')||num('lo'),min:num('min')};
+function incomeText(j){
  const money=n=>j.lo&&n?'¥'+range(j.lo*n,j.hi*n):'待计算';
- $('income').innerHTML='单次 '+money(j.duration)+'　每周 '+money(j.duration*j.count)+'<br>四周 '+money(j.duration*j.count*4)+'　综合时薪 '+net(j)
+ return '单次 '+money(j.duration)+'　每周 '+money(j.duration*j.count)+'<br>四周 '+money(j.duration*j.count*4)+'　综合时薪 '+net(j)
+}
+function income(){
+ $('income').innerHTML=incomeText({duration:num('duration'),count:num('countWeek'),lo:num('lo'),hi:num('hi')||num('lo'),min:num('min')})
 }
 function update(){
  const j=editing;
  const a=val('address'),mi=num('min'),km=num('km'),changed=a!==j.address;
- if(num('hi')&&num('hi')<num('lo'))return toast('最高时薪不能低于最低时薪');
- if(changed||j.min!==mi||j.km!==km){j.route=null;j.match=null;j.error=''}
- j.min=changed&&j.min===mi?0:mi;j.km=changed&&j.km===km?0:km;
- Object.assign(j,{address:a,subject:val('subject'),grade:val('grade'),lo:num('lo'),hi:num('hi')||num('lo'),count:num('countWeek'),duration:num('duration'),time:val('time'),need:val('need'),note:val('note'),id:val('jobId'),status:val('status')});
+ const rates=Jobs.rates(num('lo'),num('hi'));
+ // A route can finish while the sheet is open. Only replace values edited by the user.
+ const timeEdited=mi!==Number($('min').defaultValue),distanceEdited=km!==Number($('km').defaultValue);
+ const before={...j};
+ if(changed)j.choice=null;
+ if(changed||timeEdited||distanceEdited){
+  j.route=null;j.match=null;j.error='';
+  j.min=changed&&!timeEdited?0:mi;j.km=changed&&!distanceEdited?0:km
+ }
+ Object.assign(j,{address:a,subject:val('subject'),grade:val('grade'),...rates,count:num('countWeek'),duration:num('duration'),time:val('time'),need:val('need'),note:val('note'),id:val('jobId'),status:val('status')});
  if(tab===1){j.dup=T.duplicate(j,state.jobs.concat(draft.filter(k=>k!==j)));if(j.dup)j.take=false}
- else save();
- closeSheet();render();return j
+ else try{save()}catch(err){Object.assign(j,before);throw err}
+ closeSheet();if(tab===1)render();else drawList();return j
 }
-function start(jobs,selected=null,options=null){
+let total=0,completed=0;
+function showProgress(){
+ if(!$('progress'))return;
+ $('progress').innerHTML=busy?`<div class="between"><small>正在查通勤　${completed} / ${total}</small>
+ <progress class="grow" value="${completed}" max="${total}"></progress>${btn('cancel','停止','link')}</div>`:''
+}
+function refresh(rows){
+ const jobs=Jobs.eligible(rows);
+ if(!jobs.length)return toast('没有可刷新的路线，已跳过手填、缺地址和不再考虑的记录');
+ if(!keyReady())return toast('请先在设置中保存出发点并启用高德');
+ if(multi)leaveMulti();
+ start(jobs,true)
+}
+function entries(jobs,automatic){
+ return jobs.map(j=>({j,address:j.address,automatic}))
+}
+let inFlight=null;
+function refreshAfterImport(){
+ if(!keyReady())return;
+ const jobs=Jobs.eligible(state.jobs);
+ if(!jobs.length)return;
+ if(!busy)return start(jobs,true);
+ // Merge with the current run. Each address still in the queue is routed only once per job.
+ const pending=new Set(queue.filter(x=>x.address===x.j.address).map(x=>x.j));
+ if(inFlight&&inFlight.address===inFlight.j.address)pending.add(inFlight.j);
+ const extra=entries(jobs.filter(j=>!pending.has(j)),true);
+ queue.unshift(...extra);total+=extra.length;showProgress()
+}
+function start(jobs,automatic=false){
  if(!keyReady())return toast('请先在设置中保存出发点并启用高德');
  if(busy)return toast('已有路线正在查询');
- queue=jobs.filter(hasAddress);
- if(!queue.length)return toast(jobs.length?'请先填写上课地点，路名也可以':'暂无待查路线');
- busy=true;session++;
+ queue=entries(jobs.filter(hasAddress),automatic);
+ if(!queue.length)return toast('请先填写上课地点，路名也可以');
+ clearUndo();busy=true;session++;total=queue.length;completed=0;
  let done=0,failed=0;
  const id=session;
+ const valid=entry=>state.jobs.includes(entry.j)&&entry.address===entry.j.address&&(!entry.automatic||Jobs.canRefresh(entry.j));
  function next(){
   if(id!==session)return;
-  const j=queue.shift();
-  if(!j){
-   busy=false;if(tab===0||tab===2)render();
-   toast('已查到 '+done+' 份'+(failed?'，'+failed+' 份未查到，请查看提示':''));
+  while(queue.length&&!valid(queue[0])){queue.shift();completed++}
+  if(!queue.length){
+   busy=false;drawList();
+   toast('已更新 '+done+' 份'+(failed?'，'+failed+' 份未查到':'')+(done+failed<total?'，跳过 '+(total-done-failed)+' 份':''));
    return
   }
-  drawList();
-  const addr=j.address,before=[j.min,j.km].join();
+  const entry=queue.shift(),j=entry.j;
+  inFlight=entry;
+  const before=[j.min,j.km].join();
   window.routeResult=(token,r)=>{
-   if(token!==id||id!==session)return;
-   if(state.jobs.includes(j)&&j.address===addr&&before===[j.min,j.km].join()){
-    if(options)r.options=options;
+   if(token!==id||id!==session||entry!==inFlight)return;
+   inFlight=null;completed++;
+   if(valid(entry)&&before===[j.min,j.km].join()){
+    if(j.choice)r.options=j.choice.options;
     if(r.error){
      failed++;j.error=r.error;
      if(r.options)j.match=r;
@@ -182,19 +205,23 @@ function start(jobs,selected=null,options=null){
     }else{
      done++;j.min=r.min;j.km=r.km;j.route=r;j.match=null;j.error=''
     }
-    if(tab===0||tab===2)drawList()
+    if(viewing===j)details(j);
+    // Keep the order stable under the user's finger until the refresh finishes.
+    const tile=$('cards')?.querySelector('[data-job="'+j.uid+'"]');
+    if(tile&&queue.length&&!press)tile.outerHTML=card(j)
    }
-   if(queue.length)setTimeout(next,400);else next()
+   if(queue.length){showProgress();setTimeout(next,400)}else next()
   };
-  N.route(id,state.city,state.code,state.origin,addr,state.slot,selected?JSON.stringify(selected):'');
+  try{N.route(id,state.city,state.code,state.origin,entry.address,state.slot,j.choice?JSON.stringify(j.choice.point):'')}
+  catch{window.routeResult(id,{error:'暂时无法查询，请重试'})}
  }
- next()
+ drawList();next()
 }
-function cancel(){session++;busy=false;queue=[];drawList()}
+function cancel(){session++;busy=false;inFlight=null;queue=[];drawList()}
 function map(j){
  if(j.route)N.directions(j.route.origin,j.route.destination);
  else if(!hasAddress(j))editor(j);
- else if(keyReady())start([j]);
+ else if(keyReady()&&!Jobs.manual(j))start([j]);
  else if(N)N.search(state.city,j.address);
  else editor(j)
 }
@@ -226,7 +253,7 @@ function guide(){
  <h3 class="mt">应用包名</h3><code>cn.ketu.tutor</code> ${btn('pkg','复制','link')}
  <h3 class="mt">本安装包的发布版 SHA1</h3><code>${e(sign)}</code> ${btn('finger','复制','link')}
  <p class="mt">3. 使用本页面的包名和发布版签名。若调试栏必填且仅测试同一签名包，也填本包指纹。将生成的 Android Key 粘贴到设置页，阅读隐私政策后启用。</p>
- <p class="mt">4. 保存固定出发点，回清单点击「查询待算路线」。只在手机上填 Key，无需发给别人。</p>`)
+ <p class="mt">4. 保存固定出发点，回清单下拉刷新通勤。只在手机上填 Key，无需发给别人。</p>`)
 }
 document.addEventListener('input',ev=>{
  if(ev.target.id==='query'){query=ev.target.value;drawList()}
@@ -239,11 +266,15 @@ document.addEventListener('change',ev=>{
 });
 function reset(){query='';filter=emptyFilter();order=sorts[0]}
 document.addEventListener('click',ev=>{
+ if(ev.target===$('mask'))return requestClose();
  const target=ev.target.closest('[data-a]');if(!target)return;
+ if(!$('mask').hidden&&!target.closest('#sheet'))return;
  const [act,arg]=target.dataset.a.split(':'), j=arg&&state.jobs.find(x=>x.uid===arg);
  try{switch(act){
  case 'tab':go(+arg);break;
- case 'close':closeSheet();break;
+ case 'close':requestClose();break;
+ case 'keep':$('discard').hidden=true;break;
+ case 'discard':closeSheet();break;
  case 'example':raw=sample;draft=[];if($('raw'))$('raw').value=sample;else go(1);break;
  case 'clear':raw='';$('raw').value='';break;
  case 'parse':raw=val('raw');if(!raw)return toast('请先粘贴家教信息');draft=T.split(raw).map(T.parse);if(!draft.length)return toast('没有识别出记录');markDup();render();scrollTo(0,0);break;
@@ -251,47 +282,64 @@ document.addEventListener('click',ev=>{
  case 'draft':editor(draft[+arg],true);break;
  case 'commit':{
   const chosen=draft.filter(j=>j.take);if(!chosen.length)return toast('请先勾选要保存的记录');
-  const auto=$('auto')?.checked;
-  for(const x of chosen){x.uid=uid();delete x.dup;delete x.take}
-  state.jobs.unshift(...chosen);save();draft=[];raw='';reset();go(0);toast('已保存 '+chosen.length+' 份家教');if(auto)start(chosen.filter(x=>!x.min));break
+  const records=chosen.map(({dup,take,...x})=>({...x,uid:uid()}));
+  const previous=state.jobs;
+  state.jobs=records.concat(previous);
+  try{save()}catch(err){state.jobs=previous;throw err}
+  draft=[];raw='';reset();go(0);toast('已保存 '+records.length+' 份家教');refreshAfterImport();break
  }
+ case 'view':details(j);break;
  case 'edit':editor(j);break;
  case 'save':if(update())toast('已保存');break;
- case 'star':j.star=!j.star;save();drawList();break;
- case 'delete':modal('删除这份家教？','<p>删除后只能从之前的备份中找回。</p>'+btn('remove:'+editing.uid,'确认删除','danger wide'));break;
- case 'remove':state.jobs=state.jobs.filter(x=>x!==j);save();closeSheet();render();break;
+ case 'star':clearUndo();j.star=!j.star;try{save()}catch(err){j.star=!j.star;throw err}drawList();break;
+ case 'multi':clearUndo();beginMulti();break;
+ case 'exitMulti':leaveMulti();break;
+ case 'pick':case 'pickAll':pick(target,arg);break;
+ case 'bulkEdit':bulkEditor();break;
+ case 'applyBulk':applyBulk();break;
+ case 'bulkStar':{
+  const rows=selectedRows(),star=!rows.every(x=>x.star);
+  changeRows(rows,{star},(star?'已收藏 ':'已取消收藏 ')+rows.length+' 份家教');break
+ }
+ case 'bulkDelete':confirmDelete(selectedRows());break;
+ case 'delete':toggleDelete(true);break;
+ case 'keepJob':toggleDelete(false);break;
+ case 'remove':{
+  const rows=multi?selectedRows():[j];changeRows(rows,null,'已删除 '+rows.length+' 份家教');break
+ }
+ case 'undo':undo();break;
  case 'filter':modal('筛选家教',`<div class="half">${field('max','最多单程分钟',filter.max||'','number')}${field('floor','最低时薪',filter.lo||'','number')}${field('fg','年级包含',filter.grade)}${field('fs','科目包含',filter.subject)}</div><label>跟进状态${select('st',['全部状态',...statuses],filter.status)}</label><br>${check('pending','只看通勤待查',filter.pending)}<div class="half">${btn('reset','清除筛选','secondary wide')}${btn('apply','查看结果','primary wide')}</div>`);break;
  case 'apply':filter={max:num('max'),lo:num('floor'),grade:val('fg'),subject:val('fs'),status:val('st'),pending:$('pending').checked};closeSheet();render();break;
  case 'reset':reset();closeSheet();render();break;
  case 'prefs':case 'confirmPrefs':{
   const city=val('city'),code=val('code'),origin=val('origin'),slot=val('slot');
   if(!city||!/^0\d{2,3}$/.test(code))return toast('请输入城市和电话区号，如广州 020');
-  const moved=city!==state.city||code!==state.code||origin!==state.origin;
+  const newCity=city!==state.city||code!==state.code,moved=newCity||origin!==state.origin;
   if(act==='prefs'&&moved&&state.jobs.some(x=>!x.route&&(x.min||x.km))){
    modal('更换通勤起点？','<p>原来的手填通勤时间和距离将被清空，其他信息保留。</p>'+btn('confirmPrefs','确认更换并清空通勤','danger wide'));break
   }
   closeSheet();
   cancel();
-  if(moved||slot!==state.slot)state.jobs.forEach(x=>{x.match=null;x.error='';if(moved||x.route)Object.assign(x,{route:null,min:0,km:0})});
+  if(moved||slot!==state.slot)state.jobs.forEach(x=>{if(newCity)x.choice=null;x.match=null;x.error='';if(moved||x.route)Object.assign(x,{route:null,min:0,km:0})});
   Object.assign(state,{city,code,origin,slot,limit:num('limit')||30});save();toast('偏好已保存');break
  }
- case 'map':map(j);break;
+ case 'map':if(viewing&&!j.route)closeSheet();map(j);break;
  case 'choose':{
   if(busy)return toast('请等批量查询结束，或先停止查询');
-  if(val('address')!==editing.address.trim())return toast('地址已修改，请点击「保存并算路线」');
-  const options=(editing.match||editing.route).options;
-  const x=update();if(x)start([x],options[+arg],options);break
+  if(editing&&val('address')!==editing.address.trim())return toast('地址已修改，请点击「保存并算路线」');
+  const row=editing||viewing,options=(row.match||row.route||row.choice).options;
+  if(editing)update();else closeSheet();
+  row.choice={point:options[+arg],options};start([row]);break
  }
  case 'external':if(editing.route&&val('address')===editing.address)map(editing);else if(val('address'))N.search(state.city,val('address'));else toast('先填写上课地点');break;
- case 'calculate':{const x=update();if(x)start([x]);break}
- case 'batch':start(state.jobs.filter(x=>!x.min&&!['已失效','不考虑'].includes(x.status)));break;
+ case 'calculate':if(busy)return toast('请先停止当前查询');start([update()]);break;
  case 'cancel':cancel();toast('已停止后续查询');break;
  case 'guide':guide();break;
  case 'amap':N.info(false);break;
  case 'privacy':N.info(true);break;
  case 'pkg':case 'finger':N.copy(act==='pkg'?'cn.ketu.tutor':N.signature());toast('已复制');break;
  case 'activate':if(!N)return toast('请在安卓应用内设置');if(!/^[a-z0-9]{32}$/i.test(val('key')))return toast('请核对 32 位 Android Key');if(!$('consent').checked)return toast('请先阅读并同意隐私政策');cancel();N.configure(val('key'));render();toast('已保存，请查询一条路线验证');break;
- case 'disable':cancel();N.configure('');render();toast('已停用');break;
+ case 'disable':cancel();N.configure('');for(const x of state.jobs){x.choice=null;x.match=null;x.error='';if(x.route)Object.assign(x,{route:null,min:0,km:0})}render();toast('已停用');break;
  case 'backup':case 'excel':output(act==='excel');break;
  case 'restore':N.restore();break;
  case 'merge':{

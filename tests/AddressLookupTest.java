@@ -70,6 +70,30 @@ public final class AddressLookupTest {
     check(AddressLookup.inCity("广州","020","广州市",null,""),"city suffix");
     check(AddressLookup.inCity("广州市","020",null,"020",""),"city code");
     check(!AddressLookup.inCity("广州","020","佛山市","0757","广州路"),"out-of-city road excluded");
+    AddressLookup.Locations places=new AddressLookup.Locations();
+    f=new Fake();f.geo=Arrays.asList(station);
+    places.find("广州","020","春风站",f);
+    f.geo=Arrays.asList(road);
+    places.find("广州","020","春风大道",f);
+    for(int i=0;i<3;i++){
+      places.find("广州","020","春风站",f);
+      places.find("广州","020"," 春风大道 ",f);
+    }
+    check(f.requests.size()==2,"three refreshes make no additional location requests");
+    places.find("广州","020","示例区春风大道",f);
+    places.find("广州","020","春风站",f);
+    check(f.requests.size()==3,"only changed address looked up");
+    f.geo=Arrays.asList(station);
+    places.find("广州","020","春风北站",f);
+    check(places.find("广州","020","春风大道",f).first()==road&&f.requests.size()==4,"new origin reuses destination");
+    places.find("佛山","0757","春风站",f);
+    check(f.requests.size()==5,"new city resolves homonyms again");
+    places.clear();places.find("佛山","0757","春风站",f);
+    check(f.requests.size()==6,"disabled session drops locations");
+    f.geo=Collections.emptyList();
+    check(places.find("佛山","0757","新地址",f)==null,"unknown address");
+    f.geo=Arrays.asList(station);
+    check(places.find("佛山","0757","新地址",f).first()==station,"unsuccessful lookup retried");
     System.out.println(passed+" address checks passed");
   }
 }

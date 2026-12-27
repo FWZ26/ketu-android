@@ -32,6 +32,25 @@ final class AddressLookup {
     Point first(){return options.get(0);}
   }
 
+  // Reuse successful matches across route calculations in the same activity.
+  // A manually chosen candidate belongs to one job, never to the shared address.
+  static final class Locations {
+    private final Map<String,Match> places=new HashMap<>();
+    private String city,code;
+    void clear(){places.clear();}
+    Match find(String city,String code,String raw,Search search) throws Exception {
+      if(!Objects.equals(this.city,city)||!Objects.equals(this.code,code)){
+        clear();this.city=city;this.code=code;
+      }
+      String address=clean(raw);
+      Match known=places.get(address);
+      if(known!=null)return known;
+      Match match=resolve(address,search);
+      if(match!=null)places.put(address,match);
+      return match;
+    }
+  }
+
   private static final Pattern NEAR=Pattern.compile("(?:附近|周边|一带|旁边|周围|片区|邻近|左右)[，,。\\s]*$");
   private static final Pattern PRECISE=Pattern.compile("门牌号|兴趣点|公交地铁站点|门址|单元号|住宅区|建筑物|小区|楼层|房间");
   private static String clean(String s){return s==null?"":s.trim();}
