@@ -1,8 +1,9 @@
 'use strict';
 const fs=require('fs');
+const assets='app/src/main/assets/';
 fs.mkdirSync('tests/tmp',{recursive:true});
-for(const f of ['parser.js','style.css','app.js','list.js','jobs.js','planner.js','features.js'])fs.copyFileSync('assets/'+f,'tests/tmp/'+f);
-fs.writeFileSync('tests/tmp/index.html',fs.readFileSync('assets/index.html','utf8').replace('<script src="parser','<script src="mock.js"></script><script src="parser').replace('</body>','<script src="smoke.js"></script></body>'));
+for(const f of ['parser.js','style.css','app.js','list.js','jobs.js','planner.js','features.js'])fs.copyFileSync(assets+f,'tests/tmp/'+f);
+fs.writeFileSync('tests/tmp/index.html',fs.readFileSync(assets+'index.html','utf8').replace('<script src="parser','<script src="mock.js"></script><script src="parser').replace('</body>','<script src="smoke.js"></script></body>'));
 fs.writeFileSync('tests/tmp/mock.js',`let data='',savedKey=false,req,exported,requests=[],feedback=0;
 window.Android={load:()=>data,save:s=>{data=s;return true},signature:()=>'测试签名',configured:()=>savedKey,configure:k=>savedKey=!!k,route:(...args)=>{req=args;requests.push(args[4])},exportFile:(a,b)=>exported=b};
 let copied='';Android.copy=s=>copied=s;

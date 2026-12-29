@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
-const Jobs=require('../assets/jobs'),Tutor=require('../assets/parser');
+const Jobs=require('../app/src/main/assets/jobs'),Tutor=require('../app/src/main/assets/parser');
 const job=Object.freeze({...Tutor.parse('A999999\n地址：示例区春风大道\n年级：高一\n科目：数理化\n薪资：100-120/h'),note:'旧备注',min:24,km:4.5,route:{to:'春风大道东'},choice:{point:{name:'春风大道东'}}});
 test('刷新已查询和待查家教，跳过手填、缺地址和不再考虑的记录',()=>{
  const pending={...job,min:0,km:0,route:null};

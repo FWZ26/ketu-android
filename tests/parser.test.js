@@ -1,4 +1,4 @@
-const test=require('node:test'), assert=require('node:assert/strict'), T=require('../assets/parser');
+const test=require('node:test'), assert=require('node:assert/strict'), T=require('../app/src/main/assets/parser');
 const s='DEMO000001\n地址：示例区春风大道\n年级：高一\n科目：数理化\n次数：一周两次，周三和周五晚上，每次两小时\n薪资：100-120/h\n要求：课后整理错题';
 const m='【编号】A122338\n【上课地点】广州大学城北站\n【年级】初三\n【科目】英语\n【时间】每周2次，每次1.5小时\n【薪资】一次300元\n【要求】不限';
 test('微信原文',()=>{

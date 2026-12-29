@@ -1,8 +1,7 @@
 .tools/
 .private/
 build/
-dist/*.apk
-dist/*.idsig
+dist/
 tests/tmp/
 *.p12
 *.jks
@@ -13,5 +12,13 @@ local.properties
 .env.*
 *.xlsx
 课途-*.json
-dist/*.png
-!dist/首次启动.png
+*.apk
+*.idsig
+*.aab
+.gradle/
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+*.log

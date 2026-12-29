@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
-const P=require('../assets/planner'),T=require('../assets/parser');
+const P=require('../app/src/main/assets/planner'),T=require('../app/src/main/assets/parser');
 const input='KT90000001\n地址：示例区梧桐街道春风大道\n年级：高二\n科目：数理化\n次数：一周两次，周六上午和周天下午一次两小时\n薪资：110-125/h\n要求：希望女老师辅导错题';
 const job=T.parse(input);
 const leg={name:'地铁3号线（体育西路方向）',type:'地铁',stop:'番禺广场'};
