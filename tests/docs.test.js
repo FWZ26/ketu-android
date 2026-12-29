@@ -33,6 +33,21 @@ test('各语言首页、下载链接和最新更新日志对应当前版本',()=
  }
  assert.ok(read('CHANGELOG.md').includes('/releases/tag/v'+version+')'))
 });
+test('各版本优化记录可从首页和手机下载页直接找到',()=>{
+ const history=read('CHANGELOG.md'), home=read('README.md'), mobile=read('docs/index.html');
+ const versions=[...history.matchAll(/^## \[(\d+\.\d+)\]\(/gm)].map(m=>m[1]);
+ assert.ok(versions.includes('1.0')&&versions.includes('1.4'));
+ assert.ok(mobile.includes('href="#updates"')&&mobile.includes('id="updates"'));
+ const section=mobile.split('id="updates"')[1].split('</section>')[0];
+ assert.ok(section.includes('/blob/main/CHANGELOG.md'));
+ for(const version of versions){
+  const anchor='v'+version.replace('.','');
+  assert.ok(history.includes('<a name="'+anchor+'"></a>'),version);
+  assert.ok(home.includes('(CHANGELOG.md#'+anchor+')'),version);
+  assert.ok(section.includes('<summary>'+version+' '),version);
+ }
+ assert.ok(home.includes('(CHANGELOG.md#distribution)')&&history.includes('name="distribution"'))
+});
 test('首页演示文本能拆成两单，并复现通勤时薪示例',()=>{
  const Tutor=require('../app/src/main/assets/parser');
  const example=read('README.md').match(/\x60{3}text\r?\n([\s\S]+?)\r?\n\x60{3}/);

@@ -59,7 +59,11 @@ em{color:var(--green);font-style:normal}
 .steps img{width:100%;height:auto;transition:transform .18s ease}
 .steps a:hover img{transform:scale(1.035)}
 .steps article:last-child img{transform:translateY(-19%)}
-#help h2{margin-bottom:26px}
+#updates h2,#help h2{margin-bottom:26px}
+#updates summary{line-height:1.6}
+#updates details[open] summary{color:var(--green)}
+#updates details b{color:var(--ink)}
+#updates .links{flex-wrap:wrap;gap:8px 22px;margin-top:18px}
 details{border-block-start:1px solid var(--line);padding:17px 0}
 summary{font-weight:700;cursor:pointer}
 details p{max-width:54em;padding:13px 0 6px}

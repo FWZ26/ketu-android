@@ -7,7 +7,7 @@
   <a href="https://github.com/FWZ26/ketu-android/releases/download/v1.4/Ketu-1.4.apk"><strong>APK 1.4 をダウンロード</strong></a> &nbsp;·&nbsp;
   <a href="https://github.com/FWZ26/ketu-android/releases/tag/v1.4">リリース</a> &nbsp;·&nbsp;
   <a href="guide.zh-CN.md">設定ガイド（中国語）</a> &nbsp;·&nbsp;
-  <a href="../CHANGELOG.md">変更履歴</a>
+  <a href="../CHANGELOG.md">各バージョンで改善した点</a>
 </p>
 
 <p align="center">

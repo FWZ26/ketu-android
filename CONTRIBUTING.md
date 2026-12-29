@@ -14,6 +14,10 @@
 2. 按[开发指南](docs/development.md)运行相关测试。界面修改请检查小屏和深色模式，并说明是否经过安卓真机验证。
 3. 变更会影响使用方式时，同步更新中英文指南、[简中首页](README.md)、[繁體中文](docs/README.zh-TW.md)、[English](docs/README.en.md)、[日本語](docs/README.ja.md)和[更新日志](CHANGELOG.md)中的相关内容。
 
+## 记录优化
+
+每个版本在[更新日志](CHANGELOG.md)中写清用户遇到的问题、做了什么调整、如何验证和仍有哪些限制。写明哪些结论来自模拟测试，哪些经过真机验证。下载页或文档的改进单独归类，避免用户误以为需要重新安装。同步首页摘要、手机下载页和对应版本的发布说明。
+
 ## Reporting and proposing changes
 
 Include the app and Android versions, reproduction steps, expected behavior and actual results. For import bugs, provide a fictional example that preserves line breaks and field order. Mark the intended boundaries between offers.

@@ -7,7 +7,7 @@
   <a href="https://github.com/FWZ26/ketu-android/releases/download/v1.4/Ketu-1.4.apk"><strong>Download APK 1.4</strong></a> &nbsp;·&nbsp;
   <a href="https://github.com/FWZ26/ketu-android/releases/tag/v1.4">Release notes</a> &nbsp;·&nbsp;
   <a href="guide.en.md">Setup guide</a> &nbsp;·&nbsp;
-  <a href="../CHANGELOG.md">Changelog</a>
+  <a href="../CHANGELOG.md">Problems addressed by version</a>
 </p>
 
 <p align="center">
