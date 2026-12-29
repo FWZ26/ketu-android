@@ -11,6 +11,14 @@
 </p>
 
 <p align="center">
+  <a href="https://fwz26.github.io/ketu-android/"><strong>Android download page</strong></a> · <a href="https://fwz26.github.io/ketu-android/#compare">Try the commute calculator</a><br>
+  <a href="https://fwz26.github.io/ketu-android/"><img src="download-qr.png" width="120" alt="Scan to open the download page on your phone."></a><br>
+  Scan to open the download page on your phone.
+</p>
+
+If the download does not start inside WeChat, open this page in your phone’s browser. Tap the APK under Downloads to install.
+
+<p align="center">
   <img src="screenshots/list.png" width="30%" alt="Tutoring offers ranked by commute and earnings">
   <img src="screenshots/compare.png" width="30%" alt="Two offers compared side by side">
   <img src="screenshots/dark.png" width="30%" alt="Dark mode">
@@ -31,7 +39,7 @@ The effective rate divides lesson pay by teaching time plus twice the one-way co
 
 ## First steps
 
-1. Install the APK on an ARM phone running Android 8.0 or later. Back up existing records before updating in place. Private downloads require a GitHub account with repository access.
+1. Install the APK on an ARM phone running Android 8.0 or later. Back up existing records before updating in place. No GitHub sign-in, computer or command line is required.
 2. Open **导入** and paste a few offers or tap **填入示例**. Review [separate listings](screenshots/import.png), duplicates and missing fields before saving.
 3. Set a fixed starting point in **设置**. Enter travel estimates manually or [configure AMap](guide.en.md) for public transit and map features. Imports trigger a refresh. Pull down to refresh the current view.
 4. Open **对比 / 批量** to compare weekly income and travel time. Open a listing to edit and copy a [message for the agent](screenshots/message.png), then paste it in WeChat yourself.

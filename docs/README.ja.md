@@ -11,6 +11,14 @@
 </p>
 
 <p align="center">
+  <a href="https://fwz26.github.io/ketu-android/"><strong>スマートフォン用ダウンロードページ</strong></a> · <a href="https://fwz26.github.io/ketu-android/#compare">移動時間を含めた時給を試算</a><br>
+  <a href="https://fwz26.github.io/ketu-android/"><img src="download-qr.png" width="120" alt="QR コードを読み取るとダウンロードページが開きます。"></a><br>
+  QR コードを読み取るとダウンロードページが開きます。
+</p>
+
+WeChat 内でダウンロードできない場合はスマートフォンのブラウザーで開いてください。「ダウンロード」から APK をタップしてインストールします。
+
+<p align="center">
   <img src="screenshots/list.png" width="30%" alt="移動時間と報酬による案件一覧">
   <img src="screenshots/compare.png" width="30%" alt="2 件の比較">
   <img src="screenshots/dark.png" width="30%" alt="ダークモード">
@@ -31,7 +39,7 @@ Ketu（课途）は、中国語の家庭教師の募集を整理する Android �
 
 ## 使い方
 
-1. Android 8.0 以降の ARM 端末に APK をインストールします。旧版から更新する際は先にバックアップを取ってください。非公開リポジトリからのダウンロードにはアクセス権が必要です。
+1. Android 8.0 以降の ARM 端末に APK をインストールします。旧版から更新する際は先にバックアップを取ってください。GitHub へのログイン、パソコン、コマンド操作は不要です。
 2. 「导入」で募集文を貼り付けるか、「填入示例」でサンプルを試します。[案件の区切り](screenshots/import.png)、重複、未入力の項目を確認して保存します。
 3. 「设置」で出発地を指定します。移動時間と距離は手入力できます。[高徳地図（AMap）を設定](guide.zh-CN.md)すると、バスや地下鉄の経路を検索できます。取り込み後に自動で更新され、一覧を下に引いて再検索することもできます。
 4. 「对比 / 批量」で週あたりの移動時間と収入を比較します。詳細画面で[仲介担当者への問い合わせ文](screenshots/message.png)を編集してコピーし、WeChat に貼り付けて送信します。

@@ -11,6 +11,14 @@
 </p>
 
 <p align="center">
+  <a href="https://fwz26.github.io/ketu-android/"><strong>手機下載頁</strong></a> · <a href="https://fwz26.github.io/ketu-android/#compare">試算通勤後的時薪</a><br>
+  <a href="https://fwz26.github.io/ketu-android/"><img src="download-qr.png" width="120" alt="用手機掃描 QR Code 開啟下載頁。"></a><br>
+  用手機掃描 QR Code 開啟下載頁。
+</p>
+
+如果在微信中無法下載，請用手機瀏覽器開啟。下載完成後，在「下載」中點選 APK 即可安裝。
+
+<p align="center">
   <img src="screenshots/list.png" width="30%" alt="依通勤時間與收入排序的清單">
   <img src="screenshots/compare.png" width="30%" alt="並排比較兩份家教">
   <img src="screenshots/dark.png" width="30%" alt="深色模式">
@@ -31,7 +39,7 @@
 
 ## 開始使用
 
-1. 在 Android 8.0 以上的 ARM 手機安裝 APK。若已有舊版，請先備份再直接更新。下載私人儲存庫的附件時，需登入有權限的 GitHub 帳號。
+1. 在 Android 8.0 以上的 ARM 手機安裝 APK。若已有舊版，請先備份再直接更新。無需登入 GitHub，也不必使用電腦或命令列。
 2. 點「导入」貼上訊息，或用「填入示例」試用。先[核對分單結果](screenshots/import.png)、重複項目與缺漏欄位，再儲存。
 3. 在「设置」填寫固定出發點。可以手動輸入通勤時間和距離，也可以[設定高德地圖](guide.zh-CN.md)查詢公車與地鐵路線。匯入後自動更新，也可下拉重新整理。
 4. 點「对比 / 批量」並排比較每週通勤與收入。在詳細資料中可[修改並複製詢問訊息](screenshots/message.png)，自行貼到微信傳送。
