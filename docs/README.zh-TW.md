@@ -4,15 +4,15 @@
 <p align="center"><a href="../README.md">简体中文</a> · <strong>繁體中文</strong> · <a href="README.en.md">English</a> · <a href="README.ja.md">日本語</a></p>
 
 <p align="center">
-  <a href="https://github.com/FWZ26/ketu-android/releases/download/v1.4/Ketu-1.4.apk"><strong>下載 1.4 APK</strong></a> &nbsp;·&nbsp;
-  <a href="https://github.com/FWZ26/ketu-android/releases/tag/v1.4">版本發布頁</a> &nbsp;·&nbsp;
+  <a href="https://github.com/xyyfwz/ketu-android/releases/download/v1.4/Ketu-1.4.apk"><strong>下載 1.4 APK</strong></a> &nbsp;·&nbsp;
+  <a href="https://github.com/xyyfwz/ketu-android/releases/tag/v1.4">版本發布頁</a> &nbsp;·&nbsp;
   <a href="guide.zh-CN.md">安裝說明（簡中）</a> &nbsp;·&nbsp;
   <a href="../CHANGELOG.md">各版本解決的問題</a>
 </p>
 
 <p align="center">
-  <a href="https://fwz26.github.io/ketu-android/"><strong>手機下載頁</strong></a> · <a href="https://fwz26.github.io/ketu-android/#compare">試算通勤後的時薪</a><br>
-  <a href="https://fwz26.github.io/ketu-android/"><img src="download-qr.png" width="120" alt="用手機掃描 QR Code 開啟下載頁。"></a><br>
+  <a href="https://xyyfwz.github.io/ketu-android/"><strong>手機下載頁</strong></a> · <a href="https://xyyfwz.github.io/ketu-android/#compare">試算通勤後的時薪</a><br>
+  <a href="https://xyyfwz.github.io/ketu-android/"><img src="download-qr.png" width="120" alt="用手機掃描 QR Code 開啟下載頁。"></a><br>
   用手機掃描 QR Code 開啟下載頁。
 </p>
 

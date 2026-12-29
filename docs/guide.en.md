@@ -1,13 +1,13 @@
 # Installing and using Ketu 1.4
 
-[English overview](README.en.md) · [简体中文](guide.zh-CN.md) · [Release assets](https://github.com/FWZ26/ketu-android/releases/tag/v1.4)
+[English overview](README.en.md) · [简体中文](guide.zh-CN.md) · [Release assets](https://github.com/xyyfwz/ketu-android/releases/tag/v1.4)
 
 ## Install or update
 
-1. Open the [mobile download page](https://fwz26.github.io/ketu-android/) and tap the green button, or download [Ketu-1.4.apk](https://github.com/FWZ26/ketu-android/releases/download/v1.4/Ketu-1.4.apk) directly. No GitHub account or command line is required. If WeChat blocks the download, open the link in your phone’s browser. GitHub's source archives are for developers.
+1. Open the [mobile download page](https://xyyfwz.github.io/ketu-android/) and tap the green button, or download [Ketu-1.4.apk](https://github.com/xyyfwz/ketu-android/releases/download/v1.4/Ketu-1.4.apk) directly. No GitHub account or command line is required. If WeChat blocks the download, open the link in your phone’s browser. GitHub's source archives are for developers.
 2. Use an ARM Android phone running Android 8.0 or newer with an up-to-date Android System WebView. The APK includes arm64-v8a and armeabi-v7a libraries. If you download on your computer, transfer the file to the phone over USB.
 3. For an upgrade, first use **设置 → 备份数据** to export a backup. Open the APK and choose Update. Versions 1.2, 1.3 and 1.4 from this build line have the same signing certificate. Keep the previous app installed. Uninstalling erases local data.
-4. For an optional integrity check, the SHA-256 digest is in [SHA256SUMS.txt](https://github.com/FWZ26/ketu-android/releases/download/v1.4/SHA256SUMS.txt).
+4. For an optional integrity check, the SHA-256 digest is in [SHA256SUMS.txt](https://github.com/xyyfwz/ketu-android/releases/download/v1.4/SHA256SUMS.txt).
 
 ## Try a batch
 

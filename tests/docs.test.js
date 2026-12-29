@@ -26,7 +26,7 @@ test('各语言首页、下载链接和最新更新日志对应当前版本',()=
   const content=read(page);
   assert.ok(content.includes('/releases/download/v'+version+'/Ketu-'+version+'.apk'),page);
   if(names.includes(page)){
-   assert.ok(content.includes('https://fwz26.github.io/ketu-android/'),page);
+   assert.ok(content.includes('https://xyyfwz.github.io/ketu-android/'),page);
    assert.ok(content.includes('download-qr.png'),page);
    for(const other of names.filter(n=>n!==page))assert.ok(content.includes(path.basename(other)),page+' -> '+other)
   }

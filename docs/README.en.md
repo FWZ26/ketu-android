@@ -4,15 +4,15 @@
 <p align="center"><a href="../README.md">简体中文</a> · <a href="README.zh-TW.md">繁體中文</a> · <strong>English</strong> · <a href="README.ja.md">日本語</a></p>
 
 <p align="center">
-  <a href="https://github.com/FWZ26/ketu-android/releases/download/v1.4/Ketu-1.4.apk"><strong>Download APK 1.4</strong></a> &nbsp;·&nbsp;
-  <a href="https://github.com/FWZ26/ketu-android/releases/tag/v1.4">Release notes</a> &nbsp;·&nbsp;
+  <a href="https://github.com/xyyfwz/ketu-android/releases/download/v1.4/Ketu-1.4.apk"><strong>Download APK 1.4</strong></a> &nbsp;·&nbsp;
+  <a href="https://github.com/xyyfwz/ketu-android/releases/tag/v1.4">Release notes</a> &nbsp;·&nbsp;
   <a href="guide.en.md">Setup guide</a> &nbsp;·&nbsp;
   <a href="../CHANGELOG.md">Problems addressed by version</a>
 </p>
 
 <p align="center">
-  <a href="https://fwz26.github.io/ketu-android/"><strong>Android download page</strong></a> · <a href="https://fwz26.github.io/ketu-android/#compare">Try the commute calculator</a><br>
-  <a href="https://fwz26.github.io/ketu-android/"><img src="download-qr.png" width="120" alt="Scan to open the download page on your phone."></a><br>
+  <a href="https://xyyfwz.github.io/ketu-android/"><strong>Android download page</strong></a> · <a href="https://xyyfwz.github.io/ketu-android/#compare">Try the commute calculator</a><br>
+  <a href="https://xyyfwz.github.io/ketu-android/"><img src="download-qr.png" width="120" alt="Scan to open the download page on your phone."></a><br>
   Scan to open the download page on your phone.
 </p>
 

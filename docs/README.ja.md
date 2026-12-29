@@ -4,15 +4,15 @@
 <p align="center"><a href="../README.md">简体中文</a> · <a href="README.zh-TW.md">繁體中文</a> · <a href="README.en.md">English</a> · <strong>日本語</strong></p>
 
 <p align="center">
-  <a href="https://github.com/FWZ26/ketu-android/releases/download/v1.4/Ketu-1.4.apk"><strong>APK 1.4 をダウンロード</strong></a> &nbsp;·&nbsp;
-  <a href="https://github.com/FWZ26/ketu-android/releases/tag/v1.4">リリース</a> &nbsp;·&nbsp;
+  <a href="https://github.com/xyyfwz/ketu-android/releases/download/v1.4/Ketu-1.4.apk"><strong>APK 1.4 をダウンロード</strong></a> &nbsp;·&nbsp;
+  <a href="https://github.com/xyyfwz/ketu-android/releases/tag/v1.4">リリース</a> &nbsp;·&nbsp;
   <a href="guide.zh-CN.md">設定ガイド（中国語）</a> &nbsp;·&nbsp;
   <a href="../CHANGELOG.md">各バージョンで改善した点</a>
 </p>
 
 <p align="center">
-  <a href="https://fwz26.github.io/ketu-android/"><strong>スマートフォン用ダウンロードページ</strong></a> · <a href="https://fwz26.github.io/ketu-android/#compare">移動時間を含めた時給を試算</a><br>
-  <a href="https://fwz26.github.io/ketu-android/"><img src="download-qr.png" width="120" alt="QR コードを読み取るとダウンロードページが開きます。"></a><br>
+  <a href="https://xyyfwz.github.io/ketu-android/"><strong>スマートフォン用ダウンロードページ</strong></a> · <a href="https://xyyfwz.github.io/ketu-android/#compare">移動時間を含めた時給を試算</a><br>
+  <a href="https://xyyfwz.github.io/ketu-android/"><img src="download-qr.png" width="120" alt="QR コードを読み取るとダウンロードページが開きます。"></a><br>
   QR コードを読み取るとダウンロードページが開きます。
 </p>
 

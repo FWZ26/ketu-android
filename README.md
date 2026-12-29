@@ -4,25 +4,25 @@
 <p align="center">把微信群里的家教消息一次粘贴进来。课途帮你分单、查公交地铁、算往返后的时薪，还能找出两节课之间顺路的组合。</p>
 
 <p align="center">
-  <a href="https://github.com/FWZ26/ketu-android/releases/download/v1.4/Ketu-1.4.apk"><img src="docs/download-android.svg" width="248" alt="点击下载课途 1.4 安卓安装包"></a>
+  <a href="https://github.com/xyyfwz/ketu-android/releases/download/v1.4/Ketu-1.4.apk"><img src="docs/download-android.svg" width="248" alt="点击下载课途 1.4 安卓安装包"></a>
 </p>
 <p align="center">
-  <strong><a href="https://fwz26.github.io/ketu-android/">打开手机下载页</a></strong> · <a href="https://github.com/FWZ26/ketu-android/releases/download/v1.4/Ketu-1.4.apk">直接下载 APK</a> · <a href="https://github.com/FWZ26/ketu-android/releases/tag/v1.4">备用下载入口</a><br>
+  <strong><a href="https://xyyfwz.github.io/ketu-android/">打开手机下载页</a></strong> · <a href="https://github.com/xyyfwz/ketu-android/releases/download/v1.4/Ketu-1.4.apk">直接下载 APK</a> · <a href="https://github.com/xyyfwz/ketu-android/releases/tag/v1.4">备用下载入口</a><br>
   版本 1.4 &nbsp; · &nbsp; 18.27 MB &nbsp; · &nbsp; Android 8.0+ ARM &nbsp; · &nbsp; 无需登录
 </p>
 <p align="center"><strong>简体中文</strong> · <a href="docs/README.zh-TW.md">繁體中文</a> · <a href="docs/README.en.md">English</a> · <a href="docs/README.ja.md">日本語</a></p>
 
 ## 手机直接装，电脑扫码装
 
-<a href="https://fwz26.github.io/ketu-android/"><img align="right" src="docs/download-qr.png" width="134" alt="用手机扫码打开课途下载页"></a>
+<a href="https://xyyfwz.github.io/ketu-android/"><img align="right" src="docs/download-qr.png" width="134" alt="用手机扫码打开课途下载页"></a>
 
 - **正在用安卓手机**　点上方绿色按钮，下载后在手机的「下载」里打开 **Ketu-1.4.apk**，按系统提示安装。全程无需命令行或电脑。
-- **正在用电脑**　用手机相机扫描右侧二维码，或把 [下载页](https://fwz26.github.io/ketu-android/) 发到手机。微信内打不开下载链接时，点右上角「…」选择在浏览器中打开。
+- **正在用电脑**　用手机相机扫描右侧二维码，或把 [下载页](https://xyyfwz.github.io/ketu-android/) 发到手机。微信内打不开下载链接时，点右上角「…」选择在浏览器中打开。
 - **已经安装过课途**　先在「设置 → 备份数据」保存备份，保留原应用，打开新版安装包选择更新。
 
 只需下载安装包。GitHub 的绿色 **Code** 按钮和 **Source code** 压缩包供开发者使用。当前仅提供安卓版本。
 
-[安装图文指南](docs/guide.zh-CN.md) · [每版解决了什么问题](CHANGELOG.md) · [手机查看优化记录](https://fwz26.github.io/ketu-android/#updates) · [反馈问题](https://github.com/FWZ26/ketu-android/issues/new/choose)
+[安装图文指南](docs/guide.zh-CN.md) · [每版解决了什么问题](CHANGELOG.md) · [手机查看优化记录](https://xyyfwz.github.io/ketu-android/#updates) · [反馈问题](https://github.com/xyyfwz/ketu-android/issues/new/choose)
 
 ## 一眼看清每周要跑多久
 
@@ -42,7 +42,7 @@
 | 每周收入 | 520 元 | **600 元** |
 | 计入通勤后的综合时薪 | **97.50 元/时** | 85.71 元/时 |
 
-**[拖动滑块，用自己的通勤时间试算 →](https://fwz26.github.io/ketu-android/#compare)**
+**[拖动滑块，用自己的通勤时间试算 →](https://xyyfwz.github.io/ketu-android/#compare)**
 
 综合时薪按单次课酬除以「授课时长 + 两倍单程时长」计算，未扣车费和中介费。表格是演算示例，应用里金额取整显示。本文截图均使用模拟订单，数值与演算示例独立。
 

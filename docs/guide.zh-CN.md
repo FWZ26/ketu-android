@@ -1,19 +1,19 @@
 # 课途 · 安卓单机版 1.4
 
-[返回首页](../README.md) · [English](guide.en.md) · [下载 1.4 安装包](https://github.com/FWZ26/ketu-android/releases/download/v1.4/Ketu-1.4.apk) · [校验文件](https://github.com/FWZ26/ketu-android/releases/download/v1.4/SHA256SUMS.txt)
+[返回首页](../README.md) · [English](guide.en.md) · [下载 1.4 安装包](https://github.com/xyyfwz/ketu-android/releases/download/v1.4/Ketu-1.4.apk) · [校验文件](https://github.com/xyyfwz/ketu-android/releases/download/v1.4/SHA256SUMS.txt)
 
 ## 用安卓手机直接安装
 
-<a href="https://fwz26.github.io/ketu-android/"><img align="right" src="download-qr.png" width="130" alt="手机扫码打开下载页"></a>
+<a href="https://xyyfwz.github.io/ketu-android/"><img align="right" src="download-qr.png" width="130" alt="手机扫码打开下载页"></a>
 
-1. 手机浏览器打开[下载页](https://fwz26.github.io/ketu-android/)，或用手机扫描二维码。
+1. 手机浏览器打开[下载页](https://xyyfwz.github.io/ketu-android/)，或用手机扫描二维码。
 2. 点「下载安卓安装包」。微信里无法下载时，点右上角「…」选择在浏览器中打开。
 3. 下载完成后，在手机「下载」里点 **Ketu-1.4.apk**，按系统提示安装。无需登录 GitHub，也无需电脑或命令行。
 4. 打开课途，点「用示例试一下」。手填通勤可直接比较时薪，自动查公交和地图功能需要高德 Android SDK Key。
 
 ## 备用下载方式
 
-在 [1.4 发布页](https://github.com/FWZ26/ketu-android/releases/tag/v1.4) 的 **Assets** 中选择 `Ketu-1.4.apk`。GitHub 自动生成的 Source code 压缩包供开发使用。也可以用电脑下载 APK，再通过 USB 传到手机。
+在 [1.4 发布页](https://github.com/xyyfwz/ketu-android/releases/tag/v1.4) 的 **Assets** 中选择 `Ketu-1.4.apk`。GitHub 自动生成的 Source code 压缩包供开发使用。也可以用电脑下载 APK，再通过 USB 传到手机。
 
 [首次启动预览](screenshots/welcome.png) · [批量核对](screenshots/import.png) · [两单对比](screenshots/compare.png)
 

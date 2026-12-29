@@ -1,6 +1,6 @@
 # 更新日志与优化记录 · Changelog
 
-[项目首页](README.md) · [手机下载页](https://fwz26.github.io/ketu-android/) · [GitHub Releases](https://github.com/FWZ26/ketu-android/releases)
+[项目首页](README.md) · [手机下载页](https://xyyfwz.github.io/ketu-android/) · [GitHub Releases](https://github.com/xyyfwz/ketu-android/releases)
 
 **按问题找版本**　[通勤推荐与顺路](#v14) · [微信多单串单](#v13) · [重复查地址与误触](#v12) · [地址太模糊](#v11) · [首版功能](#v10) · [下载和文档](#distribution)
 
@@ -10,7 +10,7 @@ Dates follow the commit history. Versions 1.0–1.3 link to source snapshots. Do
 
 <a name="v14"></a>
 
-## [1.4](https://github.com/FWZ26/ketu-android/releases/tag/v1.4) · 2026-12-29
+## [1.4](https://github.com/xyyfwz/ketu-android/releases/tag/v1.4) · 2026-12-29
 
 ### 从一堆订单里选出通勤合适的几单
 
@@ -30,11 +30,11 @@ Dates follow the commit history. Versions 1.0–1.3 link to source snapshots. Do
 
 **English** · Compare offers by commute and effective pay, hide unsuitable jobs, distinguish direct metro rides from feeder buses and inspect locations on a map. Check travel between lessons in either direction. Dark mode and editable, single-listing inquiries reduce friction when reviewing offers.
 
-[下载 APK](https://github.com/FWZ26/ketu-android/releases/download/v1.4/Ketu-1.4.apk) · [SHA-256](https://github.com/FWZ26/ketu-android/releases/download/v1.4/SHA256SUMS.txt) · [查看应用改动](https://github.com/FWZ26/ketu-android/commit/1d89da951394b6842e3c73706289d63a67c9c32e)
+[下载 APK](https://github.com/xyyfwz/ketu-android/releases/download/v1.4/Ketu-1.4.apk) · [SHA-256](https://github.com/xyyfwz/ketu-android/releases/download/v1.4/SHA256SUMS.txt) · [查看应用改动](https://github.com/xyyfwz/ketu-android/commit/1d89da951394b6842e3c73706289d63a67c9c32e)
 
 <a name="v13"></a>
 
-## [1.3](https://github.com/FWZ26/ketu-android/tree/a59bc6196b5e934733b82e7b0fd453c86c2d40ab) · 2026-12-28
+## [1.3](https://github.com/xyyfwz/ketu-android/tree/a59bc6196b5e934733b82e7b0fd453c86c2d40ab) · 2026-12-28
 
 ### 多条微信消息一起粘贴，更容易发现错分和缺项
 
@@ -50,11 +50,11 @@ Dates follow the commit history. Versions 1.0–1.3 link to source snapshots. Do
 
 **English** · Batch imports now check listing boundaries before extracting fields. Review missing data and correct splits without redoing unchanged entries. District checks reduce wrong matches, and side-by-side comparison makes weekly travel and income visible.
 
-[查看分单预览](docs/screenshots/import.png) · [查看并排对比](docs/screenshots/compare.png) · [查看改动](https://github.com/FWZ26/ketu-android/commit/a59bc6196b5e934733b82e7b0fd453c86c2d40ab)
+[查看分单预览](docs/screenshots/import.png) · [查看并排对比](docs/screenshots/compare.png) · [查看改动](https://github.com/xyyfwz/ketu-android/commit/a59bc6196b5e934733b82e7b0fd453c86c2d40ab)
 
 <a name="v12"></a>
 
-## [1.2](https://github.com/FWZ26/ketu-android/tree/3e54673fea4cd6b4f08227bad35f7cbb05cf4745) · 2026-12-27
+## [1.2](https://github.com/xyyfwz/ketu-android/tree/3e54673fea4cd6b4f08227bad35f7cbb05cf4745) · 2026-12-27
 
 ### 减少重复查地点、误触和逐条修改
 
@@ -70,11 +70,11 @@ Dates follow the commit history. Versions 1.0–1.3 link to source snapshots. Do
 
 **English** · Pull down to refresh a selection or let import refresh eligible jobs. Reuse matched locations during the session, protect manual edits from stale results, and use smaller tap targets, long-press editing and undoable bulk actions.
 
-[查看改动](https://github.com/FWZ26/ketu-android/commit/3e54673fea4cd6b4f08227bad35f7cbb05cf4745)
+[查看改动](https://github.com/xyyfwz/ketu-android/commit/3e54673fea4cd6b4f08227bad35f7cbb05cf4745)
 
 <a name="v11"></a>
 
-## [1.1](https://github.com/FWZ26/ketu-android/tree/00d06e79c71987c0eb9967fd9572909f320b5719) · 2026-12-27
+## [1.1](https://github.com/xyyfwz/ketu-android/tree/00d06e79c71987c0eb9967fd9572909f320b5719) · 2026-12-27
 
 ### 中介只给路名或片区，也能先估算通勤
 
@@ -87,11 +87,11 @@ Dates follow the commit history. Versions 1.0–1.3 link to source snapshots. Do
 
 **English** · Use road, area and nearby-station descriptions for an initial estimate. Review or switch the matched destination without rewriting the original listing. Approximate routes can be off by more than ten minutes.
 
-[查看改动](https://github.com/FWZ26/ketu-android/commit/00d06e79c71987c0eb9967fd9572909f320b5719)
+[查看改动](https://github.com/xyyfwz/ketu-android/commit/00d06e79c71987c0eb9967fd9572909f320b5719)
 
 <a name="v10"></a>
 
-## [1.0](https://github.com/FWZ26/ketu-android/tree/0807a92af2aed9b952b2163872840f4e1f73abcd) · 2026-12-27
+## [1.0](https://github.com/xyyfwz/ketu-android/tree/0807a92af2aed9b952b2163872840f4e1f73abcd) · 2026-12-27
 
 ### 首版解决的三个问题
 
@@ -111,9 +111,9 @@ Dates follow the commit history. Versions 1.0–1.3 link to source snapshots. Do
 
 | 遇到的问题 | 做了什么 | 现在从哪里看 |
 | --- | --- | --- |
-| 找到代码却不知道哪个文件能装，旧版改动也难找 | 将 APK 和校验文件放进正式发布页，整理四种语言的项目介绍及安装指南 | [1.4 发布页](https://github.com/FWZ26/ketu-android/releases/tag/v1.4) · [项目整理](https://github.com/FWZ26/ketu-android/commit/801a6bc1c3286238f5a30c343ecac778651743dd) |
-| 仓库权限和代码下载入口挡住了普通用户 | 公开仓库，增加独立下载页和二维码。安卓手机无需登录或使用命令行，电脑上可以扫码 | [手机下载页](https://fwz26.github.io/ketu-android/) · [下载页改动](https://github.com/FWZ26/ketu-android/commit/6af2147a9092cf7ddbcf416e55f17f5f2ae22962) |
-| 安装前不清楚通勤对时薪影响多大，第一次使用也缺少示例 | 网页可拖动时间滑块试算，README 提供能直接粘贴的两条虚构消息 | [在线试算](https://fwz26.github.io/ketu-android/#compare) · [示例与指南](https://github.com/FWZ26/ketu-android/commit/86b3fe1f7223d8cc05e184147eb17e51d985e27e) |
-| 更新摘要只列功能，难判断自己的问题是否改过 | 按版本补充原问题、改动、核对方法和已知限制，下载页也能按版本展开 | [手机查看优化记录](https://fwz26.github.io/ketu-android/#updates) |
+| 找到代码却不知道哪个文件能装，旧版改动也难找 | 将 APK 和校验文件放进正式发布页，整理四种语言的项目介绍及安装指南 | [1.4 发布页](https://github.com/xyyfwz/ketu-android/releases/tag/v1.4) · [项目整理](https://github.com/xyyfwz/ketu-android/commit/801a6bc1c3286238f5a30c343ecac778651743dd) |
+| 仓库权限和代码下载入口挡住了普通用户 | 公开仓库，增加独立下载页和二维码。安卓手机无需登录或使用命令行，电脑上可以扫码 | [手机下载页](https://xyyfwz.github.io/ketu-android/) · [下载页改动](https://github.com/xyyfwz/ketu-android/commit/6af2147a9092cf7ddbcf416e55f17f5f2ae22962) |
+| 安装前不清楚通勤对时薪影响多大，第一次使用也缺少示例 | 网页可拖动时间滑块试算，README 提供能直接粘贴的两条虚构消息 | [在线试算](https://xyyfwz.github.io/ketu-android/#compare) · [示例与指南](https://github.com/xyyfwz/ketu-android/commit/86b3fe1f7223d8cc05e184147eb17e51d985e27e) |
+| 更新摘要只列功能，难判断自己的问题是否改过 | 按版本补充原问题、改动、核对方法和已知限制，下载页也能按版本展开 | [手机查看优化记录](https://xyyfwz.github.io/ketu-android/#updates) |
 
 **English** · The public download page, QR code, interactive pay calculator and multilingual documentation make installation easier. The issue-by-issue history covers both app and distribution changes. These website updates require no app update.

@@ -1,6 +1,6 @@
 # 参与课途 · Contributing
 
-[项目首页](README.md) · [开发指南](docs/development.md) · [提交反馈](https://github.com/FWZ26/ketu-android/issues/new/choose)
+[项目首页](README.md) · [开发指南](docs/development.md) · [提交反馈](https://github.com/xyyfwz/ketu-android/issues/new/choose)
 
 ## 反馈问题
 
