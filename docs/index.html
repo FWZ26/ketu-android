@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f8f2">
+  <title>课途 Ketu · 安卓家教清单与通勤对比</title>
+  <meta name="description" content="接家教，先算路上要花多久。把微信里的多条消息一起粘贴到课途，按通勤、科目和综合时薪选单。安卓安装包直接下载。">
+  <link rel="icon" href="ketu.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="download.css">
+  <script src="download.js" defer></script>
+</head>
+<body>
+  <header class="wrap">
+    <a class="brand" href="#top"><img src="ketu.svg" width="40" height="40" alt="">课途 <span>Ketu</span></a>
+    <nav aria-label="页面导航">
+      <a href="#compare">试算时薪</a><a href="#start">使用指南</a><a href="https://github.com/FWZ26/ketu-android">GitHub ↗</a>
+    </nav>
+  </header>
+  <main id="top">
+    <section class="hero wrap">
+      <div class="intro">
+        <p class="eyebrow"><span></span> 安卓家教清单 &nbsp; / &nbsp; v1.4</p>
+        <h1>接家教，先算算<br><em>路上要花多久。</em></h1>
+        <p class="lead">把微信群里的多条家教消息一次粘贴进来。课途帮你分单、比较公交和地铁时间，再把往返路程算进时薪。</p>
+        <div class="actions">
+          <div>
+            <a class="download" href="https://github.com/FWZ26/ketu-android/releases/download/v1.4/Ketu-1.4.apk">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>
+              下载安卓安装包
+            </a>
+            <p class="meta">Android 8.0+ &nbsp; · &nbsp; ARM &nbsp; · &nbsp; 18.27 MB</p>
+          </div>
+          <a class="scan" href="download-qr.png" aria-label="放大手机扫码下载的二维码"><img src="download-qr.png" width="104" height="104" alt="扫码打开课途下载页">手机扫码打开</a>
+        </div>
+        <p class="tip">免登录，下载后打开 <b>Ketu-1.4.apk</b> 即可安装。<br>微信里打不开？点右上角「…」，选择在浏览器中打开。</p>
+        <p class="links"><a href="#help">安装帮助</a><a href="https://github.com/FWZ26/ketu-android/releases/tag/v1.4">更新记录 ↗</a></p>
+      </div>
+      <div class="preview">
+        <svg class="map" viewBox="0 0 510 615" aria-hidden="true" fill="none">
+          <path d="M-18 420 92 310 176 310 220 266 254 140 433 -39M295 661 290 527 400 431 530 405" stroke="#c5e4d4" stroke-width="47"/>
+          <g stroke="#f6faf1" stroke-width="12">
+            <path d="m-13 47 121 118v108L-24 405M42-24l330 332v112l155 155M373-22 198 153M523 43l-106 106v92l121 121M-20 561l175-175h90l111 109v130M34 650l121-118 96 96"/>
+            <path d="m-50 238 282-282M510 307 390 428v214M391 530l128-126" stroke-width="5"/>
+          </g>
+          <path d="M-23 453h85Q90 453 90 421V290q0-27 27-27h135l161-161q12-12 26-12h90" stroke="#58aa90" stroke-width="7"/>
+          <path d="M-26 102h79q28 0 45 20l280 280q24 23 24 51v92q0 26 24 26h110" stroke="#ecb55f" stroke-width="7"/>
+          <g fill="#fff" stroke="#287b66" stroke-width="5"><circle cx="90" cy="386" r="9"/><circle cx="452" cy="90" r="9"/></g>
+          <g fill="#fff" stroke="#d0953b" stroke-width="5"><circle cx="70" cy="105" r="9"/><circle cx="402" cy="498" r="9"/></g>
+        </svg>
+        <img class="phone" src="screenshots/list.png" width="390" height="844" alt="课途清单示例，按通勤时间、课酬与科目比较多份家教">
+      </div>
+    </section>
+
+    <section id="compare" class="wrap section">
+      <p class="eyebrow">算一算 &nbsp; / &nbsp; 综合时薪</p>
+      <h2>每小时多给 20 元，值得多跑一趟吗？</h2>
+      <p>假设每次都上两小时。拖动滑块，看看单程时间怎样改变这两份家教的综合时薪。</p>
+      <div class="calculator">
+        <div class="lesson">
+          <h3>高一数学 <span>报价 130 元/时</span></h3>
+          <p><strong id="mathPay">97.50</strong> 元/时 <span>含往返时间</span></p>
+          <label for="math">单程 <output id="mathTime" for="math">20 分钟</output></label>
+          <input type="range" id="math" min="0" max="100" step="5" value="20">
+        </div>
+        <div class="lesson">
+          <h3>初三英语 <span>报价 150 元/时</span></h3>
+          <p><strong id="englishPay">85.71</strong> 元/时 <span>含往返时间</span></p>
+          <label for="english">单程 <output id="englishTime" for="english">45 分钟</output></label>
+          <input type="range" id="english" min="0" max="100" step="5" value="45">
+        </div>
+      </div>
+      <p id="result" aria-live="polite">算上往返，高一数学每小时多赚 11.79 元。</p>
+      <p class="tip">综合时薪 = 单次课酬 ÷（授课小时数 + 往返小时数）。往返时间按单程的两倍估算，未扣车费和中介费。</p>
+    </section>
+
+    <section id="start" class="wrap section">
+      <p class="eyebrow">第一次用 &nbsp; / &nbsp; 从一条消息开始</p>
+      <h2>从微信群到下一节课</h2>
+      <div class="steps">
+        <article>
+          <h3>01 &nbsp; 粘贴，核对每一单</h3>
+          <p>打开「导入」，先用「填入示例」试一次。多单连在一起时，点「调整分单」修正分隔位置。</p>
+          <a href="screenshots/import.png"><img src="screenshots/import.png" loading="lazy" alt="核对地址、报价和缺失字段" width="390" height="844"></a>
+        </article>
+        <article>
+          <h3>02 &nbsp; 对比通勤和收入</h3>
+          <p>手填通勤，或配置高德后自动查路线。点「对比 / 批量」选两单，看每周收入和往返时间。</p>
+          <a href="screenshots/compare.png"><img src="screenshots/compare.png" loading="lazy" alt="并排对比两份家教" width="390" height="844"></a>
+        </article>
+        <article>
+          <h3>03 &nbsp; 确认时间再联系</h3>
+          <p>点「顺路」查两单之间的公交时间。打开订单详情，核对询问文案，再复制到微信发送。</p>
+          <a href="screenshots/pairs.png"><img src="screenshots/pairs.png" loading="lazy" alt="查询两单之间两个方向的转场时间" width="390" height="844"></a>
+        </article>
+      </div>
+      <p class="tip">界面使用模拟订单及路线数据。道路或片区地址可能有超过 10 分钟的误差，接单前请核对具体地点。</p>
+    </section>
+
+    <section id="help" class="wrap section">
+      <p class="eyebrow">安装与使用</p><h2>常见问题</h2>
+      <details open><summary>第一次安装，需要电脑或 GitHub 账号吗？</summary>
+        <p>都不需要。用安卓手机点「下载安卓安装包」，下载完在浏览器的下载记录或文件管理器的「下载」中打开 Ketu-1.4.apk，按系统提示安装。仅支持 Android 8.0 及以上的 ARM 手机。<a href="https://github.com/FWZ26/ketu-android/releases/tag/v1.4">备用下载入口 ↗</a></p>
+      </details>
+      <details><summary>已经安装过课途，怎么更新？</summary><p>先在「设置 → 备份数据」导出备份。保留旧版，打开新版 APK 选择更新。卸载会清除本机记录。</p></details>
+      <details><summary>没有高德 Key，能先试吗？</summary><p>可以。消息识别、手填通勤、收入对比和文案生成都能直接用。自动查路线、地图和查转场需自行配置高德 Android SDK Key。<a href="https://github.com/FWZ26/ketu-android/blob/main/docs/guide.zh-CN.md">查看配置步骤 ↗</a></p></details>
+      <details><summary>会读取微信或自动发送消息吗？</summary><p>课途只处理你粘贴的内容，记录存在本机，文案要由你复制和发送。启用高德后，地点查询和算路会向高德提供相关位置等信息。建议先去掉电话和门牌号。</p></details>
+    </section>
+  </main>
+  <footer class="wrap"><span>课途 · Ketu 1.4</span><a href="https://github.com/FWZ26/ketu-android/releases/download/v1.4/Ketu-1.4.apk">下载 APK ↓</a><a href="https://github.com/FWZ26/ketu-android/issues/new/choose">问题反馈 ↗</a><a href="https://github.com/FWZ26/ketu-android">GitHub ↗</a></footer>
+</body>
+</html>
