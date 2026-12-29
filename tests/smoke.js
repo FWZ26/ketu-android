@@ -65,7 +65,7 @@ if(location.hash!=='#empty'){
   route(17,'星河广场');await waitNext();assert(JSON.parse(req[6]).name===options[1].name,'time change keeps chosen location');click('cancel');
   click('tab:3');$('city').value='佛山';$('code').value='0757';click('prefs');assert(!a.choice,'city change drops location')
  }
- if(['#compare','#compact','#compareSmall','#status','#filter','#third'].includes(location.hash)){
+ if(['#compare','#compact','#compareSmall','#status','#filter','#third','#smart','#dark','#pairs','#inquiry','#map','#rules','#metro','#exclude','#darkSmall','#nightDetail'].includes(location.hash)){
   Object.assign(a,{id:'KT236018',address:'番禺区春风大道',time:'周六下午、周日上午 · 每次 2 小时',lo:130,hi:140});
   Object.assign(a.route,{to:'春风大道东段',walk:310,changes:0});
   Object.assign(b,{id:'KT236029',time:'周三、周五晚 · 每次 1.5 小时',duration:1.5,lo:150,hi:150,min:32,km:7.3,star:false,status:'已联系'});
@@ -79,6 +79,78 @@ if(location.hash!=='#empty'){
   click('quick:all');click('find');$('query').value='天河';$('query').dispatchEvent(new Event('input',{bubbles:true}));
   click('hideFind');assert($('cards').children.length===4,'reset active search');
   click('stage:'+c.uid);click('setStage:1');assert(JSON.parse(data).jobs[2].status==='已联系','change stage');click('undo');
+  if(['#smart','#dark','#pairs','#inquiry','#map','#rules','#metro','#exclude','#darkSmall','#nightDetail'].includes(location.hash)){
+   a.choice=null;
+   const start='113.37,23.05',pointA='113.38,23.063',pointB='113.39,23.069';
+   const leg={name:'地铁4号线（黄村方向）',type:'地铁线路',stop:'大学城北'};
+   Object.assign(a.route,{legs:[leg],lines:leg.name,destination:pointA,origin:start});
+   Object.assign(b.route,{legs:[{name:'公交383路'},leg],lines:'公交383路 → '+leg.name,destination:pointB,origin:start});
+   Object.assign(c.route,{legs:[{name:'公交270路'}],lines:'公交270路',destination:'113.27,23.09',origin:start});
+   b.time='周六晚上 · 每次 1.5 小时';
+   render();
+   click('quick:metro');assert($('cards').children.length===2&&cardFor(a).innerText.includes('地铁直达'),'metro filter');
+   click('filter');$('metro').value='地铁直达且步行短';click('apply');
+   assert($('cards').children.length===1&&cardFor(a),'short direct metro');click('filter');click('reset');
+   click('tab:3');$('subjects').value='英语、物理';$('grades').value='初三、高一';
+   $('goal').value=95;$('walk').value=500;$('exclude').value='全职、住家';click('saveSmart');
+   assert(JSON.parse(data).goal===95&&pref.walk===500,'save preferences');
+   if(['#dark','#darkSmall','#nightDetail'].includes(location.hash)){
+    for(const x of ['深色','浅色','跟随系统','深色']){
+     $('theme').value=x;$('theme').dispatchEvent(new Event('change',{bubbles:true}));
+     assert(night===(x==='深色')&&night===isDark()&&JSON.parse(data).theme===x,'theme and bars')
+    }
+   }
+   if(location.hash!=='#rules')click('tab:0');
+   if(location.hash==='#smart'){
+    click('reasons:'+a.uid);assert($('sheet').innerText.includes('物理')&&$('sheet').innerText.includes('步行短'),'explained score')
+   }
+   if(location.hash==='#metro'){click('filter');$('metro').value='地铁直达且步行短'}
+   if(location.hash==='#pairs'){
+    click('pairs');assert($('sheet').querySelectorAll('.pair').length===1,'pairs from visible list');
+    click('pairLocate');assert(placeArgs[3]===d.address,'pair lookup for missing point');
+    window.placeResult(placeArgs[0],{destination:'113.31,23.10',to:'东山口站',approximate:true});
+    assert(Planner.point(d)&&!d.min&&!transferArgs,'pair lookup separate from transit');click('close');
+    click('multi');click('pick:'+a.uid);click('pick:'+b.uid);click('selectedPairs');
+    assert(!transferArgs&&$('sheet').innerText.includes('同站')&&$('sheet').innerText.includes('周六'),'offline pair');
+    click('reverse:0');assert(transferArgs[2]===pointB&&transferArgs[3]===pointA,'reverse direction');
+    window.transferResult(transferArgs[0],null);assert($('trip0').innerText.includes('未查到'),'transfer retry');
+    click('transfer:0');assert(transferArgs[2]===pointA&&transferArgs[3]===pointB,'forward direction');
+    const old=transferArgs[0];click('close');click('selectedPairs');window.transferResult(old,{min:88});assert(!$('trip0').innerText,'ignore previous sheet');
+    click('transfer:0');window.transferResult(transferArgs[0],{min:14,km:2.1,walk:410,lines:'地铁4号线',when:'模拟时刻'});
+    assert($('trip0').innerText.includes('14 分钟')&&a.min===20,'transfer kept separate')
+   }
+   if(location.hash==='#map'){
+    click('overview');assert(!mapPayload&&!placeArgs&&!consented,'consent required');
+    click('agreeOverview');click('locate');const first=placeArgs[0];assert(placeArgs[3]===d.address,'only missing locations');
+    click('close');window.placeResult(first,{destination:pointA});assert(!mapPayload&&!d.match,'cancel lookup');
+    click('overview');click('agreeOverview');click('locate');
+    window.placeResult(placeArgs[0],{destination:'113.31,23.10',to:'东山口站',approximate:true});
+    assert(mapPayload.rows.length===4&&mapPayload.origin===start&&!d.min&&!JSON.stringify(mapPayload).includes(a.raw),'map points only');
+    click('star:'+d.uid);assert(!data.includes('113.31'),'no persisted coordinates');
+    click('quick:metro');click('overview');assert(mapPayload.rows.length===2,'filtered map');
+    window.selectOnMap(b.uid);assert(viewing===b,'open selected job');click('close');click('quick:all');
+    openEdit(d);$('address').value='新地址';click('save');assert(!Planner.point(d),'clear edited point');
+    click('overview')
+   }
+   if(location.hash==='#exclude'){
+    click('tab:1');$('raw').value='KT399991\n地址：番禺区万博\n年级：初一\n科目：语文\n薪资：100/h\n要求：住家老师';
+    click('parse');assert($('main').innerText.includes('导入后隐藏'),'preview exclusion');click('commit');
+    const hidden=state.jobs[0];assert(busy&&total===4&&!cardFor(hidden)&&req[4]!==hidden.address,'skip excluded in refresh');
+    click('cancel');click('toggleExcluded');assert(cardFor(hidden)&&$('cards').children.length===1,'only excluded');
+    click('toggleExcluded');click('tab:3');$('exclude').value='';click('saveSmart');click('tab:0');assert(cardFor(hidden),'remove rule restores');
+    click('tab:3');$('exclude').value='住家';click('saveSmart');click('tab:0');click('toggleExcluded')
+   }
+   if(['#inquiry','#nightDetail'].includes(location.hash)){
+    a.note='私人笔记';click('view:'+a.uid);click('contactCopy');
+    assert(copied.includes(a.id)&&!copied.includes(b.id)&&!copied.includes(a.note)&&!copied.includes(state.origin),'copy correct job only');
+    const input=$('inquiry');input.parentElement.open=true;
+    input.value+=' 我周末可以上课。';click('contactCopy');assert(copied===input.value,'edited inquiry');$('sheet').scrollTop=$('sheet').scrollHeight
+   }
+   if(location.hash==='#darkSmall'){
+    click('tab:2');assert(document.querySelector('.mast .title').scrollWidth<=document.querySelector('.mast').clientWidth,'favorites header fits');
+    click('tab:0')
+   }
+  }
   if(location.hash==='#status')click('stage:'+a.uid);
   if(location.hash==='#filter')click('filter');
   if(location.hash==='#compact')assert(cardFor(c).getBoundingClientRect().bottom<=$('nav').getBoundingClientRect().top,'three complete cards above nav');
@@ -188,4 +260,4 @@ assert(document.documentElement.scrollWidth<=innerWidth,'overflow');
 clearTimeout(timer);$('toast').textContent='';
 document.title='PASS';parent.postMessage('PASS','*');
 }
-run();
+run().catch(err=>parent.postMessage('FAIL '+err.message,'*'));

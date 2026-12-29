@@ -139,3 +139,63 @@ html{overscroll-behavior-y:contain}
  #comparison thead th{width:max(108px,calc((100vw - 91px) / 2))}
 }
 @media(max-width:340px){.toolbar svg{display:none}.toolbar select{max-width:100%}.toolbar button{padding:5px 4px}}
+/* Shortcuts and recommendation details */
+.mast .shortcuts{gap:3px;flex:none}
+.mast .shortcuts button{padding:7px;gap:4px;font-size:14px}
+.mast .shortcuts svg{height:17px;width:17px}
+.mast .top .primary{padding-inline:10px}
+.mast h1{white-space:nowrap}.mast .title{gap:3px}
+#quickTabs{overflow:auto;scrollbar-width:none;justify-content:flex-start}
+#quickTabs::-webkit-scrollbar{display:none}
+#quickTabs button{min-width:max-content;gap:3px;font-size:13px}
+#hiddenJobs button{min-height:34px;padding-block:0;font-size:13px}
+#hiddenJobs svg{width:15px;height:15px}
+.headline h3{white-space:normal}
+.card .job-title{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;max-height:40px;line-height:18px;white-space:normal}
+.score{padding:0;flex:none;min-height:38px;font-size:11px}
+.score span{border-radius:7px;background:#e7f4ed;padding:4px 6px;color:#166352;white-space:nowrap}
+.result progress{width:100%;height:8px;accent-color:var(--green)}
+.appearance{padding-block:11px}.appearance select{width:auto;padding:8px 12px}
+.inquiryBar{display:flex;gap:9px}
+.inquiryBar button{font-size:14px;min-height:47px}
+.inquiryBar svg{height:18px;width:18px}
+.pair{border:1px solid var(--line);border-radius:16px;padding:13px;margin-top:13px;font-size:14px}
+.pairSide{display:flex;align-items:flex-start;gap:10px;margin-top:12px}
+.pairSide b{flex:none;background:var(--bg);color:var(--blue);width:24px;line-height:24px;text-align:center;border-radius:8px}
+.pair button{font-size:13px;min-height:42px;padding:8px 3px}
+@media(max-width:410px){
+ .mast .shortcuts button[data-a=pairs] svg{display:none}
+ .mast .shortcuts{gap:0}
+}
+@media(max-width:375px){
+ .mast{padding-inline:12px}.mast .mark{display:none}.mast h1{font-size:19px}
+ .mast .shortcuts button[data-a=overview] svg{display:none}
+ .mast .shortcuts button{padding:6px}.mast .top .primary{padding-inline:7px}
+ .headline{gap:5px}.score span{font-size:10px;padding:3px}
+ #quickTabs{padding-inline:2px}#quickTabs button{font-size:12px;padding:4px 2px}
+ #selection{gap:4px;font-size:13px;padding-inline:5px}
+ #selection button{padding-inline:5px}
+}
+/* High-contrast night palette for native WebView and browser previews. */
+:root.dark{color-scheme:dark;--bg:#0e1c1c;--ink:#e6f4f1;--line:#304645;--muted:#a8bfbb;--blue:#b3ead8;--green:#7ce0be;--paper:#172928;--tint:#21453e}
+.dark .box,.dark .card,.dark nav,.dark .head,.dark .foot,.dark .search,.dark .search input,
+.dark .confirmImport,.dark #sheet,.dark #quickTabs{background:var(--paper);border-color:var(--line)}
+.dark .mast,.dark .intro{background:#103d38}
+.dark .foot{box-shadow:0 18px var(--paper)}
+.dark input,.dark textarea,.dark select,.dark pre,.dark .note,.dark #comparison tbody th:first-child{background:#102221;border-color:var(--line)}
+.dark .toolbar select{background:transparent}
+.dark .primary,.dark .actions .primary{color:#083c33;background:#9be2c7}
+.dark .secondary,.dark .pill,.dark nav .on,.dark #selection,.dark .score span,
+.dark #comparison .best,.dark .course .travel.green{color:#9fecd1;background:var(--tint)}
+.dark .warn,.dark #discard,.dark .travel.amber{color:#ffcd88;background:#483724}
+.dark .bad,.dark .travel.red{color:#ffae9d;background:#482c29}
+.dark .danger,.dark .red{color:#ffab98}.dark .amber{color:#ffcd88}
+.dark .travel.unknown,.dark #toast,.dark #pull{color:var(--ink);background:#334846}
+.dark .card .money,.dark .card .bottom b,.dark .card .course .location,.dark .order,.dark #comparison tbody th:first-child{color:var(--ink)}
+.dark .card .bottom,.dark .card .course .ride,.dark .card .course p svg,.dark #quickTabs button,.dark .star{color:var(--muted);border-color:var(--line)}
+.dark .card .bottom .view,.dark .stage,.dark .card .match,.dark #quickTabs [aria-pressed=true]{color:var(--green)}
+.dark #quickTabs [aria-pressed=true]:after{background:var(--green)}
+.dark .card[aria-checked=true]{background:#1a3531;border-color:var(--green)}
+.dark [aria-checked=true] .tick{color:#083c33}
+.dark #comparison td,.dark #comparison th{border-color:var(--line)}
+.dark #mask{background:#010908a8}

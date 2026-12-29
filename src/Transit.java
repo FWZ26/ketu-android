@@ -73,14 +73,34 @@ final class Transit {
     };
   }
 
+  private void init(Context c,String key){
+    ServiceSettings.updatePrivacyShow(c,true,true);
+    ServiceSettings.updatePrivacyAgree(c,true);
+    ServiceSettings s=ServiceSettings.getInstance();
+    s.setApiKey(key);s.setProtocol(ServiceSettings.HTTPS);
+    s.setConnectionTimeOut(10000);s.setSoTimeOut(15000);
+  }
+  JSONObject locate(Context c,String key,String city,String code,String addr) throws Exception{
+    init(c,key);
+    Match match=locations.find(city,code,addr,search(c,city,code));
+    if(match==null)return null;
+    return new JSONObject().put("destination",match.first().coordinates()).put("to",match.first().name)
+      .put("approximate",match.approximate);
+  }
+  JSONObject transfer(Context c,String key,String code,String a,String b,String slot) throws Exception{
+    init(c,key);JSONObject o=new JSONObject();
+    travel(c,code,slot,parse(a),parse(b),o);return o;
+  }
+  private static Point parse(String raw){
+    String[] p=raw.split(",");
+    Point point=new Point(Double.parseDouble(p[1]),Double.parseDouble(p[0]),"转场",null,null,null);
+    if(!point.valid())throw new IllegalArgumentException();
+    return point;
+  }
   JSONObject query(Context c,String key,String city,String code,String origin,String addr,String slot,String selected){
     JSONObject o=new JSONObject();
     try{
-      ServiceSettings.updatePrivacyShow(c,true,true);
-      ServiceSettings.updatePrivacyAgree(c,true);
-      ServiceSettings s=ServiceSettings.getInstance();
-      s.setApiKey(key);s.setProtocol(ServiceSettings.HTTPS);
-      s.setConnectionTimeOut(10000);s.setSoTimeOut(15000);
+      init(c,key);
       AddressLookup.Search lookup=search(c,city,code);
       Match start=locations.find(city,code,origin,lookup);
       if(start==null)throw new IllegalArgumentException("起点未匹配，请在设置中换个出发地");
@@ -106,6 +126,25 @@ final class Transit {
       o.put("from",from.name);o.put("to",to.name);
       o.put("approximateOrigin",start.approximate);
       o.put("origin",from.coordinates());o.put("destination",to.coordinates());
+      travel(c,code,slot,from,to,o);
+    }catch(Exception ex){
+      try{
+        if(ex instanceof AMapException){
+          int codeNum=((AMapException)ex).getErrorCode();
+          boolean auth=codeNum>=1001&&codeNum<=1099;
+          o.put("auth",auth);
+          o.put("error","高德 "+codeNum+" · "+(auth?"请核对 Android Key、签名及配额":"请检查网络和地址后重试"));
+        }else{
+          String msg=ex.getMessage();
+          boolean originError=msg!=null&&msg.startsWith("起点");
+          o.put("auth",originError);
+          o.put("error",ex instanceof IllegalArgumentException&&msg!=null&&(originError||msg.startsWith("终点")||msg.startsWith("无可用"))?msg:"暂时无法查询，请重试");
+        }
+      }catch(Exception ignored){}
+    }
+    return o;
+  }
+  private void travel(Context c,String code,String slot,Point from,Point to,JSONObject o) throws Exception{
       RouteSearchV2.BusRouteQuery q=new RouteSearchV2.BusRouteQuery(
         new RouteSearchV2.FromAndTo(new LatLonPoint(from.lat,from.lon),new LatLonPoint(to.lat,to.lon)),
         RouteSearchV2.BusMode.BUS_DEFAULT,code,0);
@@ -121,30 +160,22 @@ final class Transit {
       }
       if(path==null)throw new IllegalArgumentException("无可用公交方案，请核对地址或改用高德搜索");
       List<String> lines=new ArrayList<>();
+      JSONArray legs=new JSONArray();
       if(path.getSteps()!=null)for(BusStepV2 step:path.getSteps()){
         List<RouteBusLineItem> bus=step.getBusLines();
-        if(bus!=null&&!bus.isEmpty())lines.add(bus.get(0).getBusLineName());
+        if(bus==null||bus.isEmpty()||bus.get(0)==null)continue;
+        RouteBusLineItem leg=bus.get(0);
+        String name=leg.getBusLineName();if(name==null)name="公共交通";
+        lines.add(name);
+        JSONObject line=new JSONObject().put("name",name).put("type",leg.getBusLineType());
+        if(leg.getArrivalBusStation()!=null)line.put("stop",leg.getArrivalBusStation().getBusStationName());
+        legs.put(line);
       }
+      o.put("legs",legs);
       o.put("min",(int)Math.ceil(path.getDuration()/60.0));
       o.put("km",Math.round(path.getDistance()/10.0)/100.0);
       o.put("lines",lines.isEmpty()?"推荐方案":String.join(" → ",lines));
       o.put("changes",Math.max(0,lines.size()-1));o.put("walk",Math.round(path.getWalkDistance()));
       o.put("when",today+" "+(slot.isEmpty()?new SimpleDateFormat("HH:mm",Locale.US).format(new Date()):slot));
-    }catch(Exception ex){
-      try{
-        if(ex instanceof AMapException){
-          int codeNum=((AMapException)ex).getErrorCode();
-          boolean auth=codeNum>=1001&&codeNum<=1099;
-          o.put("auth",auth);
-          o.put("error","高德 "+codeNum+" · "+(auth?"请核对 Android Key、签名及配额":"请检查网络和地址后重试"));
-        }else{
-          String msg=ex instanceof IllegalArgumentException?ex.getMessage():null;
-          boolean originError=msg!=null&&msg.startsWith("起点");
-          o.put("auth",originError);
-          o.put("error",msg!=null&&(originError||msg.startsWith("终点")||msg.startsWith("无可用"))?msg:"暂时无法查询，请重试");
-        }
-      }catch(Exception ignored){}
-    }
-    return o;
   }
 }

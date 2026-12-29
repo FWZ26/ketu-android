@@ -17,6 +17,8 @@ import org.json.*;
 
 public final class MainActivity extends Activity {
   WebView web;
+  FrameLayout root;
+  Overview overview;
   final ExecutorService worker=Executors.newSingleThreadExecutor();
   final Transit transit=new Transit();
   SharedPreferences prefs;
@@ -39,21 +41,37 @@ public final class MainActivity extends Activity {
       public boolean shouldOverrideUrlLoading(WebView v,String s){return true;}
     });
     web.addJavascriptInterface(new Bridge(),"Android");
+    root=new FrameLayout(this);
+    root.addView(web);
     if(Build.VERSION.SDK_INT>=35){
-      FrameLayout root=new FrameLayout(this);
-      root.addView(web);
       root.setOnApplyWindowInsetsListener((v,insets)->{
         android.graphics.Insets s=insets.getInsets(WindowInsets.Type.systemBars()|WindowInsets.Type.displayCutout()|WindowInsets.Type.ime());
         v.setPadding(s.left,s.top,s.right,s.bottom);return WindowInsets.CONSUMED;
       });
-      setContentView(root);
-    }else setContentView(web);
+    }
+    setContentView(root);
     web.loadUrl("file:///android_asset/index.html");
   }
   @Override public void onBackPressed(){
+    if(overview!=null){closeOverview();return;}
     web.evaluateJavascript("window.back && window.back()",s->{if(!"true".equals(s))moveTaskToBack(true);});
   }
+  @Override protected void onPause(){if(overview!=null)overview.pause();super.onPause();}
+  @Override protected void onResume(){super.onResume();if(overview!=null)overview.resume();}
+  @Override public void onConfigurationChanged(android.content.res.Configuration cfg){
+    super.onConfigurationChanged(cfg);js("window.applyTheme && window.applyTheme()");
+  }
+  void closeOverview(){
+    if(overview==null)return;
+    root.removeView(overview);overview.destroy();overview=null;
+    web.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_AUTO);
+  }
+  void selectOnMap(String id){
+    closeOverview();
+    js("window.selectOnMap("+JSONObject.quote(id)+")");
+  }
   @Override public void onDestroy(){
+    closeOverview();
     worker.shutdownNow();web.removeJavascriptInterface("Android");web.destroy();super.onDestroy();
   }
   void js(String script){runOnUiThread(()->{if(!isDestroyed())web.evaluateJavascript(script,null);});}
@@ -65,6 +83,37 @@ public final class MainActivity extends Activity {
     });
   }
   public final class Bridge{
+    @JavascriptInterface public boolean systemDark(){
+      return (getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
+        ==android.content.res.Configuration.UI_MODE_NIGHT_YES;
+    }
+    @JavascriptInterface public void bars(boolean dark){
+      runOnUiThread(()->{
+        int bg=dark?0xff0e1c1c:0xfff3f7f6;
+        root.setBackgroundColor(bg);web.setBackgroundColor(bg);
+        getWindow().setStatusBarColor(bg);getWindow().setNavigationBarColor(bg);
+        View decor=getWindow().getDecorView();
+        int light=View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR|View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+        int current=decor.getSystemUiVisibility();
+        decor.setSystemUiVisibility(dark?current&~light:current|light);
+      });
+    }
+    @JavascriptInterface public boolean mapReady(){return prefs.getBoolean("mapConsent",false)&&configured();}
+    @JavascriptInterface public void overview(String payload,boolean consent){
+      if(!configured()||(!mapReady()&&!consent))return;
+      runOnUiThread(()->{
+        if(isDestroyed()||overview!=null||!configured())return;
+        try{
+          if(consent)prefs.edit().putBoolean("mapConsent",true).apply();
+          overview=new Overview(MainActivity.this,new JSONObject(payload));
+          root.addView(overview);
+          web.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+          overview.resume();
+        }catch(Exception|LinkageError ex){
+          closeOverview();say("地图暂时不可用，请检查高德服务与手机兼容性");
+        }
+      });
+    }
     @JavascriptInterface public void longPressFeedback(){
       web.post(()->web.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS));
     }
@@ -100,7 +149,14 @@ public final class MainActivity extends Activity {
     @JavascriptInterface public boolean configured(){return !prefs.getString("key","").isEmpty();}
     @JavascriptInterface public void configure(String key){
       prefs.edit().putString("key",key).commit();
-      if(key.isEmpty())worker.execute(()->transit.disable(MainActivity.this));
+      if(key.isEmpty()){
+        if(prefs.getBoolean("mapConsent",false)){
+          prefs.edit().remove("mapConsent").apply();
+          com.amap.api.maps.MapsInitializer.updatePrivacyAgree(MainActivity.this,false);
+          com.amap.api.maps.MapsInitializer.setApiKey("");
+        }
+        worker.execute(()->transit.disable(MainActivity.this));
+      }
     }
     @JavascriptInterface public void route(int token,String city,String code,String from,String to,String time,String selected){
       worker.execute(()->{
@@ -111,6 +167,24 @@ public final class MainActivity extends Activity {
         }
         JSONObject result=transit.query(MainActivity.this,k,city,code,from,to,time,selected);
         js("window.routeResult("+token+","+result.toString()+")");
+      });
+    }
+    @JavascriptInterface public void locate(int token,String city,String code,String addr){
+      worker.execute(()->{
+        JSONObject point=null;
+        String key=prefs.getString("key","");
+        try{if(!key.isEmpty())point=transit.locate(MainActivity.this,key,city,code,addr);}
+        catch(Exception ignored){}
+        js("window.placeResult("+token+","+point+")");
+      });
+    }
+    @JavascriptInterface public void transfer(int token,String code,String from,String to,String slot){
+      worker.execute(()->{
+        JSONObject result=null;
+        String key=prefs.getString("key","");
+        try{if(!key.isEmpty())result=transit.transfer(MainActivity.this,key,code,from,to,slot);}
+        catch(Exception ignored){}
+        js("window.transferResult("+token+","+result+")");
       });
     }
     @JavascriptInterface public void exportFile(boolean sheet,String content){

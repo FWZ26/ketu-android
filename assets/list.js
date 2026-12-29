@@ -4,22 +4,28 @@ const estimate=j=>j.route&&(j.route.approximate||j.route.approximateOrigin||T.co
 let multi=null,viewing=null,undoJobs=null;
 let quick='all';
 const quickOptions={
- all:()=>true,near:j=>j.min>0&&j.min<=state.limit,direct:Jobs.direct,pending:j=>!j.min
+ all:()=>true,near:j=>j.min>0&&j.min<=state.limit,direct:Jobs.direct,metro:j=>Planner.metro(j,pref.walk).has,pending:j=>!j.min
 };
-const baseJobs=()=>state.jobs.filter(j=>Jobs.matches(j,tab===2,query,filter));
+const matchesList=j=>Jobs.matches(j,tab===2,query,filter)&&metroMatches(j);
+const baseJobs=()=>state.jobs.filter(j=>matchesList(j)&&!!blocked(j).length===filter.excluded);
+function excludedLabel(j,preview=false){
+ const words=blocked(j);
+ return words.length?'<p class="pill warn">'+(preview?'导入后隐藏':'已排除')+' · '+e(words.join('、'))+'</p>':''
+}
 function visibleJobs(base=baseJobs()){
+ if(order==='智能推荐')return sortedSmart(base.filter(quickOptions[quick]));
  const by=[j=>j.min||Infinity,j=>j.km||Infinity,j=>-j.lo,j=>-T.net(j),()=>0,j=>Jobs.weekMinutes(j)||Infinity,j=>-Jobs.weekPay(j)][sorts.indexOf(order)];
  return base.filter(quickOptions[quick]).sort((a,b)=>by(a)-by(b))
 }
 function quickTabs(rows){
- const labels={all:'全部',near:state.limit+'分内',direct:'直达',pending:'待查'};
+ const labels={all:'全部',near:state.limit+'分内',metro:'地铁',direct:'直达',pending:'待查'};
  return Object.keys(labels).map(k=>`<button data-a="quick:${k}" aria-pressed="${quick===k}">${labels[k]} <b>${rows.filter(quickOptions[k]).length}</b></button>`).join('')
 }
 function home(){
  const hasJobs=state.jobs.length>0;
  return `<header class="mast">
  <div class="between top title"><div class="row"><span class="mark">${ico('book')}</span><h1>${tab===2?'我的收藏':'课途'}</h1></div>
- <div class="row">${hasJobs?'<button data-a="find" aria-label="搜索">'+ico('search')+'</button>':''}${btn('tab:1','导入','primary','add')}</div></div>
+ <div class="row shortcuts">${hasJobs?btn('overview','地图','','overview')+btn('pairs','顺路','','pair')+'<button data-a="find" aria-label="搜索">'+ico('search')+'</button>':''}${btn('tab:1','导入','primary','add')}</div></div>
  ${hasJobs?`<div class="between hero origin">${btn('tab:3','<span>'+e(state.origin||'设置出发点')+'</span><b>'+e(keyReady()?(state.slot||'现在')+'出发':'设置通勤')+'</b>'+ico('right'),'start','pin')}
  <span class="hint">${ico('down')}下拉刷新</span></div>`:''}</header>
  <div class="row search" id="searchBar" ${query?'':'hidden'}>${ico('search')}<input id="query" type="search" value="${e(query)}" placeholder="地址、科目、编号或时间">${btn('hideFind','取消','link')}</div>
@@ -30,13 +36,15 @@ function home(){
  ${btn('filter','筛选'+(JSON.stringify(filter)!==JSON.stringify(emptyFilter())?' •':''),'link','filter')}
  ${btn('multi','对比 / 批量','secondary','compare')}</div>
  <div id="selection" class="between" hidden></div>
- <div id="progress" role="status"></div></div><div id="cards"></div>`
+ <div id="hiddenJobs"></div><div id="progress" role="status"></div></div><div id="cards"></div>`
 }
 function drawList(){
  if(!$('cards'))return;
  const base=baseJobs(),shown=multi?multi.rows:visibleJobs(base);
  $('quickTabs').innerHTML=quickTabs(base);
  $('quickTabs').hidden=!!multi;
+ const excluded=pref.exclude.length?state.jobs.filter(j=>matchesList(j)&&blocked(j).length).length:0;
+ $('hiddenJobs').innerHTML=multi||(!excluded&&!filter.excluded)?'':btn('toggleExcluded',filter.excluded?'正在查看已排除的订单 · 返回清单':'关键词已排除 '+excluded+' 单 · 查看','link','filter');
  document.querySelector('[data-a="multi"]').disabled=busy||!shown.length;
  showProgress();
  let empty=`<div class="box empty">${ico(tab===2?'star':'list')}<h3>${tab===2?'暂无符合条件的收藏':'没有匹配的家教'}</h3><p>${tab===2?'点清单上的星标即可收藏。':'试试放宽通勤时间或清除筛选。'}</p>${btn('reset','清除筛选','link mt')}</div>`;
@@ -47,20 +55,23 @@ function drawList(){
 }
 function card(j){
  const color=j.min<=state.limit?'green':j.min<=state.limit*2?'amber':'red';
- const title=e(j.grade||'年级待确认')+' · '+e(j.subject||'科目待确认');
+ const shortSubject={'数学、物理、化学':'数理化','语文、数学、英语':'语数英','物理、化学、生物':'物化生'};
+ const subject=!multi&&Object.hasOwnProperty.call(shortSubject,j.subject)?shortSubject[j.subject]:j.subject;
+ const title=e(j.grade||'年级待确认')+' · '+e(subject||'科目待确认');
  const action=multi?`role="checkbox" aria-checked="${multi.ids.has(j.uid)}" tabindex="0" data-a="pick:${j.uid}"`:'';
  const time=j.min?`${estimate(j)?'约':''}<b class="num">${j.min}</b>分`:hasAddress(j)?'待查':'缺地址';
  const trip=[transfers(j),j.route&&Number.isFinite(j.route.walk)?'步行 '+j.route.walk+' m':'',j.count?j.count+' 次/周':''].filter(Boolean);
  const flags=estimate(j)?'估算至 '+j.route.to:'';
  const schedule=j.time||'时间待确认';
  return `<article class="card" data-job="${j.uid}" ${action}>
- <div class="row headline"><h3>${multi?title:btn('view:'+j.uid,title,'job-title')}</h3><span class="money">${price(j)}</span>
+ <div class="row headline"><h3>${multi?title:btn('view:'+j.uid,title,'job-title')}</h3>${rankBadge(j)}<span class="money">${price(j)}</span>
  ${multi?'<span class="tick">'+ico('check')+'</span>':`<button data-a="star:${j.uid}" aria-label="${j.star?'取消收藏':'收藏'}" class="star ${j.star?'on':''}">${ico('star')}</button>`}</div>
  <div class="row course">
  <div class="travel ${j.min?color:'unknown'}"><div>${time}</div><small>${j.km?j.km+' km':'单程'}</small></div>
  <div class="grow"><p class="location">${ico('pin')}<span>${e(j.address||'地点待补充')}</span></p>
  <p class="schedule">${ico('time')}<span>${e(schedule)}</span></p>
  <p class="ride">${e(trip.join(' · ')||'通勤待确认')}</p></div></div>
+ ${excludedLabel(j)}
  ${flags?'<p class="match">'+e(flags)+(j.route.options?.length>1?' · 可换地点':'')+'</p>':''}
  ${j.error?'<p class="amber">'+(j.route?'保留上次结果 · ':'')+e(j.error)+'</p>':''}
  <div class="bottom">${multi?'<span class="pill">'+e(j.status)+'</span>':btn('stage:'+j.uid,e(j.status)+ico('chevron'),'stage')}
@@ -69,7 +80,9 @@ function card(j){
 function transfers(j){
  if(Jobs.manual(j))return '手填通勤';
  if(j.route?.changes==null||j.route.lines==='推荐方案')return '';
- return Jobs.direct(j)?'直达':'换乘 '+j.route.changes+' 次'
+ const m=Planner.metro(j,pref.walk);
+ if(m.direct)return '地铁直达';
+ return (m.has?'地铁 · ':'')+(Jobs.direct(j)?'直达':'换乘 '+j.route.changes+' 次')
 }
 function weekly(j){
  const n=Jobs.weekMinutes(j);
@@ -117,8 +130,9 @@ function details(j){
  <div class="row">${btn('map:'+j.uid,j.route?'打开高德路线':keyReady()&&!manual?'查询路线':'高德搜地点','link','pin')}</div>
  ${items.filter(([,v])=>v).map(([k,v])=>`<div class="result"><small>${k}</small><div>${e(v)}</div></div>`).join('')}
  <div class="note">${incomeText(j)}<br>每周往返通勤　${weekly(j)}</div>
- <details class="mt"><summary>查看微信原文</summary><pre>${e(j.raw)}</pre></details>
- <div class="foot">${btn('edit:'+j.uid,'编辑家教','primary wide','pen')}</div>`);
+ <details class="mt"><summary>查看或修改询问文案</summary><textarea id="inquiry" rows="4" aria-label="询问文案">${e(Planner.message(j))}</textarea><p>复制后到微信粘贴。修改仅在本次查看时保留。</p></details>
+ <details><summary>查看微信原文</summary><pre>${e(j.raw)}</pre></details>
+ <div class="foot inquiryBar">${btn('edit:'+j.uid,'编辑家教','secondary','pen')}${btn('contactCopy','复制询问文案','primary grow','copy')}</div>`);
  viewing=j
 }
 
@@ -143,7 +157,7 @@ function drawSelection(){
  const n=multi.ids.size,all=n===multi.rows.length;
  const hint=document.querySelector('.hero .hint');
  if(hint)hint.innerHTML=ico('down')+(n?'下拉刷新已选 '+n+' 份':'勾选后下拉刷新');
- $('selection').innerHTML=btn('pickAll',all?'清空':'全选','link')+'<b>已选 '+n+' / '+multi.rows.length+' 份</b>'+btn('exitMulti','取消','link');
+ $('selection').innerHTML=btn('pickAll',all?'清空':'全选','link')+'<b>已选 '+n+' / '+multi.rows.length+' 份</b>'+(n>=2?btn('selectedPairs','顺路','link'):'')+btn('exitMulti','取消','link');
  const unstar=n&&selectedRows().every(j=>j.star);
  $('nav').innerHTML=btn('compare','对比','primary','compare')+btn('bulkStar',unstar?'取消收藏':'收藏','','star')+
  btn('bulkEdit','批量编辑','','pen')+btn('bulkDelete','删除','danger','trash');
